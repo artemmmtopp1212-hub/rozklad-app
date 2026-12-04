@@ -3,6 +3,7 @@ package com.rozklad.widget
 import android.Manifest
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
+import android.app.Dialog
 import android.appwidget.AppWidgetManager
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -10,25 +11,32 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
-import android.widget.Toast
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
+import android.view.Window
 import android.view.animation.OvershootInterpolator
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import java.net.URL
+import kotlin.concurrent.thread
 
 class MainActivity : AppCompatActivity() {
 
@@ -190,6 +198,9 @@ class MainActivity : AppCompatActivity() {
                 homeworkItems = list
                 hwSubView.text = "Google Classroom · ${list.size} завдань"
                 renderHomework()
+            } else if (homeworkItems.isEmpty()) {
+                hwSubView.text = "Помилка завантаження · натисніть ↻"
+                renderHomework(isError = true)
             }
         }
 
@@ -328,7 +339,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun renderHomework() {
+    private fun renderHomework(isError: Boolean = false) {
         val theme = ThemeStore.getTheme(this)
         val bold = loadManrope(800)
         val med = loadManrope(600)
@@ -342,7 +353,7 @@ class MainActivity : AppCompatActivity() {
 
         if (filtered.isEmpty()) {
             val tv = TextView(this).apply {
-                text = "Завантаження завдань..."
+                text = if (isError) "Не вдалося завантажити завдання. Натисніть ↻ вгорі." else "Завантаження завдань..."
                 textSize = 14f
                 typeface = med
                 setTextColor(Color.parseColor("#8E8E93"))
@@ -382,6 +393,16 @@ class MainActivity : AppCompatActivity() {
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
             topRow.addView(courseTv)
+
+            if (item.grade.isNotBlank()) {
+                val gradeTv = TextView(this).apply {
+                    text = if (item.maxPoints.isNotBlank()) "★ ${item.grade}/${item.maxPoints}  " else "★ ${item.grade}  "
+                    textSize = 11f
+                    typeface = bold
+                    setTextColor(Color.parseColor("#30D158"))
+                }
+                topRow.addView(gradeTv)
+            }
 
             if (item.due.isNotBlank()) {
                 val dueTv = TextView(this).apply {
@@ -429,32 +450,268 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showHomeworkDialog(item: HomeworkItem) {
+        val theme = ThemeStore.getTheme(this)
+        val bold = loadManrope(800)
+        val med = loadManrope(600)
         val done = HomeworkStore.isDone(this, item.uniqueKey)
-        val fullText = buildString {
-            append(item.title)
-            if (item.description.isNotBlank()) {
-                append("\n\n")
-                append(item.description.trim())
+
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                setColor(theme.cardColor)
+                cornerRadius = 48f
+                setStroke(2, Color.argb(45, 255, 255, 255))
             }
-            if (item.due.isNotBlank()) {
-                append("\n\nТермін здачі: ${item.due}")
+            setPadding(36, 36, 36, 30)
+        }
+
+        val headerRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val courseTv = TextView(this).apply {
+            text = "◈ ${item.course}"
+            textSize = 15f
+            typeface = bold
+            setTextColor(Color.parseColor("#FF9500"))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        headerRow.addView(courseTv)
+
+        if (item.grade.isNotBlank() || item.maxPoints.isNotBlank()) {
+            val gradeStr = when {
+                item.grade.isNotBlank() && item.maxPoints.isNotBlank() -> "★ ${item.grade} / ${item.maxPoints}"
+                item.grade.isNotBlank() -> "★ ${item.grade}"
+                else -> "Макс: ${item.maxPoints}"
+            }
+            val gradeBadge = TextView(this).apply {
+                text = gradeStr
+                textSize = 12f
+                typeface = bold
+                setTextColor(if (item.grade.isNotBlank()) Color.parseColor("#30D158") else Color.parseColor("#8E8E93"))
+                setPadding(18, 8, 18, 8)
+                background = GradientDrawable().apply {
+                    setColor(Color.argb(24, 255, 255, 255))
+                    cornerRadius = 999f
+                }
+            }
+            headerRow.addView(gradeBadge)
+        }
+        root.addView(headerRow)
+
+        val scroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                (resources.displayMetrics.heightPixels * 0.52).toInt()
+            ).apply { topMargin = 14 }
+        }
+        val bodyCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+
+        val titleTv = TextView(this).apply {
+            text = item.title
+            textSize = 16f
+            typeface = bold
+            setTextColor(Color.WHITE)
+        }
+        bodyCol.addView(titleTv)
+
+        if (item.due.isNotBlank()) {
+            val dueTv = TextView(this).apply {
+                text = "◷ Термін здачі: ${item.due}"
+                textSize = 12f
+                typeface = med
+                setTextColor(Color.parseColor("#8E8E93"))
+                setPadding(0, 6, 0, 0)
+            }
+            bodyCol.addView(dueTv)
+        }
+
+        if (item.description.isNotBlank()) {
+            val descTv = TextView(this).apply {
+                text = item.description.trim()
+                textSize = 13f
+                typeface = med
+                setTextColor(Color.parseColor("#D1D5DB"))
+                setPadding(0, 14, 0, 10)
+            }
+            bodyCol.addView(descTv)
+        }
+
+        if (item.attachments.isNotEmpty()) {
+            val attHeader = TextView(this).apply {
+                text = "▶ Прикріплені відео та матеріали"
+                textSize = 12f
+                typeface = bold
+                setTextColor(Color.parseColor("#8E8E93"))
+                setPadding(0, 12, 0, 8)
+            }
+            bodyCol.addView(attHeader)
+
+            item.attachments.forEach { att ->
+                val attCard = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = GradientDrawable().apply {
+                        setColor(Color.argb(22, 255, 255, 255))
+                        cornerRadius = 26f
+                        setStroke(1, Color.argb(28, 255, 255, 255))
+                    }
+                    setPadding(16, 16, 16, 16)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = 12 }
+                }
+
+                if (att.thumbUrl.isNotBlank()) {
+                    val frame = FrameLayout(this).apply {
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            300
+                        ).apply { bottomMargin = 10 }
+                    }
+                    val img = ImageView(this).apply {
+                        scaleType = ImageView.ScaleType.CENTER_CROP
+                        layoutParams = FrameLayout.LayoutParams(
+                            FrameLayout.LayoutParams.MATCH_PARENT,
+                            FrameLayout.LayoutParams.MATCH_PARENT
+                        )
+                    }
+                    val playOverlay = TextView(this).apply {
+                        text = "▶"
+                        textSize = 24f
+                        setTextColor(Color.WHITE)
+                        gravity = Gravity.CENTER
+                        background = GradientDrawable().apply {
+                            setColor(Color.argb(140, 0, 0, 0))
+                            cornerRadius = 999f
+                        }
+                        layoutParams = FrameLayout.LayoutParams(96, 96, Gravity.CENTER)
+                    }
+                    frame.addView(img)
+                    frame.addView(playOverlay)
+                    attCard.addView(frame)
+
+                    thread {
+                        try {
+                            val stream = URL(att.thumbUrl).openStream()
+                            val bmp = BitmapFactory.decodeStream(stream)
+                            if (bmp != null) {
+                                runOnUiThread { img.setImageBitmap(bmp) }
+                            }
+                        } catch (_: Exception) {}
+                    }
+                }
+
+                val attTitle = TextView(this).apply {
+                    text = if (att.type == "youtube") "▶ ${att.title}" else "◈ ${att.title}"
+                    textSize = 13f
+                    typeface = bold
+                    setTextColor(Color.WHITE)
+                }
+                attCard.addView(attTitle)
+
+                attCard.setOnClickListener {
+                    if (att.url.isNotBlank()) {
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(att.url)))
+                    }
+                }
+                bodyCol.addView(attCard)
             }
         }
-        CustomDialog.showMessage(
-            context = this,
-            title = "◈ ${item.course}",
-            message = fullText,
-            positiveText = "⎘ Копіювати",
-            negativeText = if (done) "✕ Не зроблено" else "✓ Зроблено",
-            onNegative = {
-                HomeworkStore.toggleDone(this, item.uniqueKey)
+
+        scroll.addView(bodyCol)
+        root.addView(scroll)
+
+        val btnRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END
+            setPadding(0, 18, 0, 0)
+        }
+
+        val doneBtn = Button(this).apply {
+            text = if (done) "✕ Не зроблено" else "✓ Зроблено"
+            isAllCaps = false
+            textSize = 12f
+            typeface = bold
+            setTextColor(if (done) Color.parseColor("#8E8E93") else Color.parseColor("#30D158"))
+            background = GradientDrawable().apply {
+                setColor(Color.argb(18, 255, 255, 255))
+                cornerRadius = 999f
+            }
+            setPadding(24, 10, 24, 10)
+            setOnClickListener {
+                HomeworkStore.toggleDone(this@MainActivity, item.uniqueKey)
+                dialog.dismiss()
                 renderHomework()
             }
-        ) {
-            val cb = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            cb.setPrimaryClip(ClipData.newPlainText("ДЗ", fullText))
-            Toast.makeText(this, "Скопійовано!", Toast.LENGTH_SHORT).show()
         }
+
+        val openBtn = Button(this).apply {
+            text = "↗ Classroom"
+            isAllCaps = false
+            textSize = 12f
+            typeface = bold
+            setTextColor(Color.WHITE)
+            background = GradientDrawable().apply {
+                setColor(Color.argb(24, 255, 255, 255))
+                cornerRadius = 999f
+            }
+            setPadding(24, 10, 24, 10)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { leftMargin = 10 }
+            setOnClickListener {
+                if (item.link.isNotBlank()) {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.link)))
+                }
+            }
+        }
+
+        val copyBtn = Button(this).apply {
+            text = "⎘ Копіювати"
+            isAllCaps = false
+            textSize = 12f
+            typeface = bold
+            setTextColor(Color.WHITE)
+            background = GradientDrawable().apply {
+                setColor(Color.argb(52, 255, 255, 255))
+                cornerRadius = 999f
+            }
+            setPadding(24, 10, 24, 10)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { leftMargin = 10 }
+            setOnClickListener {
+                val fullText = "${item.title}\n\n${item.description.trim()}"
+                val cb = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cb.setPrimaryClip(ClipData.newPlainText("ДЗ", fullText))
+                Toast.makeText(this@MainActivity, "Скопійовано!", Toast.LENGTH_SHORT).show()
+                dialog.dismiss()
+            }
+        }
+
+        btnRow.addView(doneBtn)
+        btnRow.addView(openBtn)
+        btnRow.addView(copyBtn)
+        root.addView(btnRow)
+
+        dialog.setContentView(root)
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.90).toInt(),
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        root.scaleX = 0.88f
+        root.scaleY = 0.88f
+        root.alpha = 0f
+        dialog.show()
+        root.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(220)
+            .setInterpolator(OvershootInterpolator(1.1f)).start()
     }
 
     private fun applyTheme() {
