@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root_bg"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#000000">
 
     <com.rozklad.widget.SnowView
+        android:id="@+id/snow_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
@@ -44,9 +46,10 @@
                             android:orientation="vertical">
 
                             <TextView
+                                android:id="@+id/app_sched_title"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="❄ Розклад"
+                                android:text="✦ Розклад"
                                 android:textColor="#FFFFFF"
                                 android:textSize="26sp"
                                 android:textStyle="bold" />
@@ -75,6 +78,7 @@
                     </LinearLayout>
 
                     <LinearLayout
+                        android:id="@+id/card_sched_status"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
@@ -131,22 +135,11 @@
                         android:layout_height="46dp"
                         android:layout_marginTop="10dp"
                         android:background="@drawable/widget_pill_active"
-                        android:text="Додати віджет розкладу"
+                        android:text="+ Додати віджет розкладу"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF"
                         android:textSize="14sp"
                         android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btn_check_update"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/card_bg"
-                        android:text="Перевірити оновлення"
-                        android:textAllCaps="false"
-                        android:textColor="#8E8E93"
-                        android:textSize="13sp" />
                 </LinearLayout>
             </ScrollView>
 
@@ -171,11 +164,12 @@
                         android:orientation="horizontal">
 
                         <TextView
+                            android:id="@+id/app_dtek_icon_top"
                             android:layout_width="36dp"
                             android:layout_height="36dp"
                             android:background="@drawable/orange_badge_bg"
                             android:gravity="center"
-                            android:text="⚡"
+                            android:text="◆"
                             android:textColor="#FFFFFF"
                             android:textSize="18sp" />
 
@@ -224,7 +218,7 @@
                                 android:layout_height="48dp"
                                 android:background="@drawable/orange_badge_bg"
                                 android:gravity="center"
-                                android:text="📍"
+                                android:text="◈"
                                 android:textColor="#FFFFFF"
                                 android:textSize="22sp" />
 
@@ -269,7 +263,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="⚡ —"
+                            android:text="◆ —"
                             android:textColor="#FFFFFF"
                             android:textSize="24sp"
                             android:textStyle="bold" />
@@ -297,7 +291,7 @@
                         android:layout_height="46dp"
                         android:layout_marginTop="10dp"
                         android:background="@drawable/widget_pill_active"
-                        android:text="Оновити графік зараз"
+                        android:text="↻ Оновити графік зараз"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF"
                         android:textSize="14sp"
@@ -309,17 +303,114 @@
                         android:layout_height="44dp"
                         android:layout_marginTop="8dp"
                         android:background="@drawable/card_bg"
-                        android:text="Додати віджет ДТЕК на екран"
+                        android:text="+ Додати віджет ДТЕК"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF"
                         android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </ScrollView>
+
+            <!-- TAB 3: SETTINGS -->
+            <ScrollView
+                android:id="@+id/tab_settings"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:fillViewport="true"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:id="@+id/app_settings_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="⚙ Налаштування"
+                        android:textColor="#FFFFFF"
+                        android:textSize="26sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp"
+                        android:layout_marginBottom="8dp"
+                        android:text="Тема оформлення"
+                        android:textColor="#8E8E93"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/settings_themes_container"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:layout_marginBottom="8dp"
+                        android:text="Ефекти та черга"
+                        android:textColor="#8E8E93"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btn_toggle_snow"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:background="@drawable/card_bg"
+                        android:text="✦ Сніг у додатку: Увімкнено"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btn_settings_queue"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/card_bg"
+                        android:text="◆ Черга ДТЕК: 8.1 ▾"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btn_check_update"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="16dp"
+                        android:background="@drawable/widget_pill_active"
+                        android:text="↻ Перевірити оновлення"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/app_version_label"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:gravity="center"
+                        android:text="rozklad and grafik · v2.2"
+                        android:textColor="#8E8E93"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </ScrollView>
         </FrameLayout>
 
         <!-- BOTTOM NAVIGATION BAR -->
         <LinearLayout
+            android:id="@+id/bottom_nav_bar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="16dp"
@@ -334,10 +425,10 @@
                 android:layout_height="44dp"
                 android:layout_weight="1"
                 android:background="@drawable/widget_pill_active"
-                android:text="❄ Розклад"
+                android:text="✦ Розклад"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
-                android:textSize="14sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <Button
@@ -346,10 +437,22 @@
                 android:layout_height="44dp"
                 android:layout_weight="1"
                 android:background="@android:color/transparent"
-                android:text="⚡ Світло"
+                android:text="◆ Світло"
                 android:textAllCaps="false"
                 android:textColor="#8E8E93"
-                android:textSize="14sp"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/nav_settings"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:text="⚙ Меню"
+                android:textAllCaps="false"
+                android:textColor="#8E8E93"
+                android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>

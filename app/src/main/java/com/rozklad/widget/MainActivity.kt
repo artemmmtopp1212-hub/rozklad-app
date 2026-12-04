@@ -2,11 +2,11 @@ package com.rozklad.widget
 
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
-import android.app.AlertDialog
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -15,6 +15,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.animation.OvershootInterpolator
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -24,7 +25,7 @@ class MainActivity : AppCompatActivity() {
 
     private var selectedDay = ScheduleData.defaultTodayIndex()
     private var showAllDays = false
-    private var currentTab = 0 // 0 = schedule, 1 = dtek
+    private var currentTab = 0 // 0 = schedule, 1 = dtek, 2 = settings
     private val handler = Handler(Looper.getMainLooper())
     private val ticker = object : Runnable {
         override fun run() {
@@ -37,10 +38,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private lateinit var rootBg: FrameLayout
+    private lateinit var snowView: SnowView
+
     private lateinit var tabSchedule: ScrollView
     private lateinit var tabDtek: ScrollView
+    private lateinit var tabSettings: ScrollView
+
     private lateinit var navSchedule: Button
     private lateinit var navDtek: Button
+    private lateinit var navSettings: Button
 
     private lateinit var dateView: TextView
     private lateinit var statusView: TextView
@@ -55,6 +62,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var dtekCdValueView: TextView
     private lateinit var dtekIntervalsContainer: LinearLayout
 
+    private lateinit var themesContainer: LinearLayout
+    private lateinit var btnToggleSnow: Button
+    private lateinit var btnSettingsQueue: Button
+
     private lateinit var lessonsContainer: LinearLayout
     private lateinit var dayButtons: List<Button>
 
@@ -62,10 +73,16 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        rootBg = findViewById(R.id.root_bg)
+        snowView = findViewById(R.id.snow_view)
+
         tabSchedule = findViewById(R.id.tab_schedule)
         tabDtek = findViewById(R.id.tab_dtek)
+        tabSettings = findViewById(R.id.tab_settings)
+
         navSchedule = findViewById(R.id.nav_schedule)
         navDtek = findViewById(R.id.nav_dtek)
+        navSettings = findViewById(R.id.nav_settings)
 
         dateView = findViewById(R.id.app_date)
         statusView = findViewById(R.id.app_status)
@@ -79,16 +96,30 @@ class MainActivity : AppCompatActivity() {
         dtekCdLabelView = findViewById(R.id.app_dtek_cd_label)
         dtekCdValueView = findViewById(R.id.app_dtek_cd_value)
         dtekIntervalsContainer = findViewById(R.id.app_dtek_intervals)
+
+        themesContainer = findViewById(R.id.settings_themes_container)
+        btnToggleSnow = findViewById(R.id.btn_toggle_snow)
+        btnSettingsQueue = findViewById(R.id.btn_settings_queue)
         lessonsContainer = findViewById(R.id.app_lessons)
 
         val boldFont = loadManrope(800)
         navSchedule.typeface = boldFont
         navDtek.typeface = boldFont
+        navSettings.typeface = boldFont
         btnViewMode.typeface = boldFont
         btnSelectQueue.typeface = boldFont
         dtekTitleView.typeface = boldFont
         dtekCdValueView.typeface = boldFont
+        btnToggleSnow.typeface = boldFont
+        btnSettingsQueue.typeface = boldFont
+        findViewById<TextView>(R.id.app_sched_title).typeface = boldFont
         findViewById<TextView>(R.id.app_dtek_header).typeface = boldFont
+        findViewById<TextView>(R.id.app_settings_title).typeface = boldFont
+        findViewById<TextView>(R.id.app_version_label).text = "rozklad and grafik · v${BuildConfig.VERSION_NAME}"
+
+        navSchedule.setOnClickListener { switchTab(0, navSchedule) }
+        navDtek.setOnClickListener { switchTab(1, navDtek) }
+        navSettings.setOnClickListener { switchTab(2, navSettings) }
 
         btnViewMode.setOnClickListener {
             bounceView(btnViewMode)
@@ -96,12 +127,21 @@ class MainActivity : AppCompatActivity() {
             render()
         }
 
-        navSchedule.setOnClickListener { switchTab(0, navSchedule) }
-        navDtek.setOnClickListener { switchTab(1, navDtek) }
-
         btnSelectQueue.setOnClickListener {
             bounceView(btnSelectQueue)
             showQueuePicker()
+        }
+
+        btnSettingsQueue.setOnClickListener {
+            bounceView(btnSettingsQueue)
+            showQueuePicker()
+        }
+
+        btnToggleSnow.setOnClickListener {
+            bounceView(btnToggleSnow)
+            val next = !ThemeStore.isSnowEnabled(this)
+            ThemeStore.setSnowEnabled(this, next)
+            applyTheme()
         }
 
         findViewById<Button>(R.id.btn_open_dtek).setOnClickListener { btn ->
@@ -113,7 +153,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        findViewById<LinearLayout>(R.id.card_dtek).setOnClickListener {
+        findViewById<LinearLayout>(R.id.card_dtek).setOnClickListener { v ->
+            bounceView(v)
             DtekFetcher.fetchAsync(this) {
                 render()
                 DtekWidgetProvider.updateAllWidgets(this)
@@ -137,7 +178,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        findViewById<Button>(R.id.btn_pin_widget).setOnClickListener {
+        findViewById<Button>(R.id.btn_pin_widget).setOnClickListener { btn ->
+            bounceView(btn)
             val manager = AppWidgetManager.getInstance(this)
             val provider = ComponentName(this, ScheduleWidgetProvider::class.java)
             if (manager.isRequestPinAppWidgetSupported) {
@@ -146,7 +188,8 @@ class MainActivity : AppCompatActivity() {
             ScheduleWidgetProvider.updateAllWidgets(this)
         }
 
-        findViewById<Button>(R.id.btn_pin_dtek_widget).setOnClickListener {
+        findViewById<Button>(R.id.btn_pin_dtek_widget).setOnClickListener { btn ->
+            bounceView(btn)
             val manager = AppWidgetManager.getInstance(this)
             val provider = ComponentName(this, DtekWidgetProvider::class.java)
             if (manager.isRequestPinAppWidgetSupported) {
@@ -155,53 +198,117 @@ class MainActivity : AppCompatActivity() {
             DtekWidgetProvider.updateAllWidgets(this)
         }
 
-        findViewById<Button>(R.id.btn_check_update).setOnClickListener {
+        findViewById<Button>(R.id.btn_check_update).setOnClickListener { btn ->
+            bounceView(btn)
             AppUpdater.checkForUpdates(this, silentIfLatest = false)
         }
 
         AppUpdater.checkForUpdates(this, silentIfLatest = true)
+        applyTheme()
         render()
+    }
+
+    private fun applyTheme() {
+        val theme = ThemeStore.getTheme(this)
+        val snowOn = ThemeStore.isSnowEnabled(this)
+
+        rootBg.setBackgroundColor(theme.bgColor)
+        window.statusBarColor = theme.bgColor
+        window.navigationBarColor = theme.bgColor
+        snowView.visibility = if (snowOn) View.VISIBLE else View.GONE
+        btnToggleSnow.text = if (snowOn) "✦ Сніг у додатку: Увімкнено" else "✦ Сніг у додатку: Вимкнено"
+
+        val badgeDrawable = GradientDrawable().apply {
+            setColor(theme.badgeBg)
+            cornerRadius = 36f
+        }
+        findViewById<TextView>(R.id.app_dtek_icon_top).background = badgeDrawable
+        findViewById<TextView>(R.id.app_dtek_badge).background = badgeDrawable
+
+        val cardDrawable = GradientDrawable().apply {
+            setColor(theme.cardColor)
+            cornerRadius = 36f
+            setStroke(2, Color.argb(30, 255, 255, 255))
+        }
+        findViewById<LinearLayout>(R.id.card_sched_status).background = cardDrawable
+        findViewById<LinearLayout>(R.id.card_dtek).background = cardDrawable
+
+        renderThemeOptions()
+    }
+
+    private fun renderThemeOptions() {
+        val activeTheme = ThemeStore.getTheme(this)
+        themesContainer.removeAllViews()
+        AppTheme.values().forEach { theme ->
+            val isSel = theme == activeTheme
+            val row = TextView(this).apply {
+                text = if (isSel) "✓  ${theme.title}" else "◈  ${theme.title}"
+                textSize = 14f
+                typeface = loadManrope(800)
+                setTextColor(if (isSel) Color.WHITE else Color.parseColor("#AEAEB2"))
+                setPadding(28, 22, 28, 22)
+                background = GradientDrawable().apply {
+                    setColor(if (isSel) Color.argb(38, 255, 255, 255) else theme.cardColor)
+                    cornerRadius = 32f
+                    setStroke(2, if (isSel) theme.accentColor else Color.argb(24, 255, 255, 255))
+                }
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = 10 }
+                setOnClickListener {
+                    bounceView(this)
+                    ThemeStore.setTheme(this@MainActivity, theme)
+                    applyTheme()
+                    render()
+                }
+            }
+            themesContainer.addView(row)
+        }
     }
 
     private fun showQueuePicker() {
         val groups = DtekStore.getGroups(this)
         val labels = groups.map {
             if (it.startsWith("100")) "ЦЕК ${it.removePrefix("100")}" else "Черга $it"
-        }.toTypedArray()
+        }
         val currentIdx = groups.indexOf(DtekStore.getQueue(this)).coerceAtLeast(0)
 
-        AlertDialog.Builder(this)
-            .setTitle("Оберіть чергу ДТЕК")
-            .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
-                DtekStore.setQueue(this, groups[which])
-                dialog.dismiss()
-                dtekUpdatedView.text = "Завантаження черги ${groups[which]}..."
-                DtekFetcher.fetchAsync(this) {
-                    render()
-                    DtekWidgetProvider.updateAllWidgets(this)
-                }
+        CustomDialog.showListPicker(
+            context = this,
+            title = "◆ Оберіть чергу ДТЕК",
+            items = labels,
+            selectedIndex = currentIdx
+        ) { which ->
+            DtekStore.setQueue(this, groups[which])
+            dtekUpdatedView.text = "Завантаження черги ${groups[which]}..."
+            DtekFetcher.fetchAsync(this) {
+                render()
+                DtekWidgetProvider.updateAllWidgets(this)
             }
-            .setNegativeButton("Скасувати", null)
-            .show()
+        }
     }
 
     private fun switchTab(target: Int, clickedBtn: View) {
         bounceView(clickedBtn)
         if (currentTab == target) return
+        val prevTab = currentTab
         currentTab = target
 
-        val incoming = if (target == 0) tabSchedule else tabDtek
-        val outgoing = if (target == 0) tabDtek else tabSchedule
-        val slideOffset = if (target == 1) 48f else -48f
+        val tabs = listOf(tabSchedule, tabDtek, tabSettings)
+        val navs = listOf(navSchedule, navDtek, navSettings)
+        val incoming = tabs[target]
+        val outgoing = tabs[prevTab]
+        val slideOffset = if (target > prevTab) 52f else -52f
 
-        navSchedule.setBackgroundResource(if (target == 0) R.drawable.widget_pill_active else 0)
-        navSchedule.setTextColor(if (target == 0) Color.WHITE else Color.parseColor("#8E8E93"))
-        navDtek.setBackgroundResource(if (target == 1) R.drawable.widget_pill_active else 0)
-        navDtek.setTextColor(if (target == 1) Color.WHITE else Color.parseColor("#8E8E93"))
+        navs.forEachIndexed { idx, btn ->
+            btn.setBackgroundResource(if (idx == target) R.drawable.widget_pill_active else 0)
+            btn.setTextColor(if (idx == target) Color.WHITE else Color.parseColor("#8E8E93"))
+        }
 
         outgoing.animate()
             .alpha(0f)
-            .setDuration(140)
+            .setDuration(130)
             .withEndAction {
                 outgoing.visibility = View.GONE
                 incoming.alpha = 0f
@@ -211,7 +318,7 @@ class MainActivity : AppCompatActivity() {
                     .alpha(1f)
                     .translationX(0f)
                     .setDuration(220)
-                    .setInterpolator(OvershootInterpolator(0.8f))
+                    .setInterpolator(OvershootInterpolator(0.85f))
                     .start()
             }.start()
     }
@@ -239,6 +346,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun render() {
+        val theme = ThemeStore.getTheme(this)
         val state = ScheduleData.computeState(selectedDay)
         val day = ScheduleData.days[state.dayIndex]
 
@@ -246,15 +354,16 @@ class MainActivity : AppCompatActivity() {
         statusView.text = "${state.statusLabel}: ${state.statusValue}"
         timerView.text = "${state.timerLabel}: ${state.timerValue}"
 
-        // Render DTEK tab
+        // Render DTEK tab & settings queue label
         val dtek = DtekStore.load(this)
         val queueLabel = if (dtek.queue.startsWith("100")) "ЦЕК ${dtek.queue.removePrefix("100")}" else "Черга ${dtek.queue}"
         btnSelectQueue.text = "$queueLabel ▾"
+        btnSettingsQueue.text = "◆ Черга ДТЕК: ${dtek.queue} ▾"
         dtekTitleView.text = "$queueLabel · ${dtek.summary.substringBefore(" · ")}"
         dtekTitleView.setTextColor(if (dtek.isOutageNow) Color.parseColor("#FF453A") else Color.parseColor("#30D158"))
         dtekUpdatedView.text = if (dtek.updatedAt.isNotEmpty()) "Оновлено о ${dtek.updatedAt}" else "Натисніть Оновити"
         dtekCdLabelView.text = dtek.countdownLabel
-        dtekCdValueView.text = "⚡ ${dtek.countdownValue}"
+        dtekCdValueView.text = "◆ ${dtek.countdownValue}"
 
         dtekIntervalsContainer.removeAllViews()
         val intervalLines = dtek.details.split("\n", ",").map { it.trim() }.filter { it.isNotEmpty() }
@@ -265,7 +374,11 @@ class MainActivity : AppCompatActivity() {
                 typeface = loadManrope(700)
                 setTextColor(Color.WHITE)
                 setPadding(28, 20, 28, 20)
-                setBackgroundResource(R.drawable.card_bg)
+                background = GradientDrawable().apply {
+                    setColor(theme.cardColor)
+                    cornerRadius = 32f
+                    setStroke(2, Color.argb(24, 255, 255, 255))
+                }
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
@@ -303,24 +416,28 @@ class MainActivity : AppCompatActivity() {
                 d.lessons.forEachIndexed { i, lesson ->
                     val bell = ScheduleData.bells.getOrNull(i) ?: return@forEachIndexed
                     val isActive = dIdx == state.todayIndex && i == state.activeLessonIndex
-                    addLessonRow(bell, lesson.resolve(state.isEvenDay), isActive, animIdx++)
+                    addLessonRow(bell, lesson.resolve(state.isEvenDay), isActive, animIdx++, theme)
                 }
             }
         } else {
             day.lessons.forEachIndexed { i, lesson ->
                 val bell = ScheduleData.bells.getOrNull(i) ?: return@forEachIndexed
                 val isActive = i == state.activeLessonIndex
-                addLessonRow(bell, lesson.resolve(state.isEvenDay), isActive, i)
+                addLessonRow(bell, lesson.resolve(state.isEvenDay), isActive, i, theme)
             }
         }
     }
 
-    private fun addLessonRow(bell: BellSlot, title: String, isActive: Boolean, animIndex: Int) {
+    private fun addLessonRow(bell: BellSlot, title: String, isActive: Boolean, animIndex: Int, theme: AppTheme) {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(28, 22, 28, 22)
-            setBackgroundResource(if (isActive) R.drawable.widget_row_active else R.drawable.card_bg)
+            background = GradientDrawable().apply {
+                setColor(if (isActive) Color.argb(38, 255, 255, 255) else theme.cardColor)
+                cornerRadius = 32f
+                setStroke(2, if (isActive) theme.accentColor else Color.argb(24, 255, 255, 255))
+            }
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT

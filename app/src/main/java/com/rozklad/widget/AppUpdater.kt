@@ -1,11 +1,9 @@
 package com.rozklad.widget
 
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
-import android.widget.Toast
 import androidx.core.content.FileProvider
 import org.json.JSONObject
 import java.io.File
@@ -51,25 +49,36 @@ object AppUpdater {
                     if (apkUrl != null) {
                         val finalUrl = apkUrl
                         mainHandler.post {
-                            AlertDialog.Builder(context)
-                                .setTitle("Доступне оновлення ($tag)")
-                                .setMessage("Вийшла нова версія додатку. Завантажити та встановити зараз?")
-                                .setPositiveButton("Оновити") { _, _ ->
-                                    downloadAndInstall(context, finalUrl)
-                                }
-                                .setNegativeButton("Пізніше", null)
-                                .show()
+                            CustomDialog.showMessage(
+                                context = context,
+                                title = "✦ Доступне оновлення ($tag)",
+                                message = "Вийшла нова версія додатку. Завантажити та встановити зараз?",
+                                positiveText = "Оновити",
+                                negativeText = "Пізніше"
+                            ) {
+                                downloadAndInstall(context, finalUrl)
+                            }
                         }
                     }
                 } else if (!silentIfLatest) {
                     mainHandler.post {
-                        Toast.makeText(context, "У вас остання версія ($localVer)", Toast.LENGTH_SHORT).show()
+                        CustomDialog.showMessage(
+                            context = context,
+                            title = "✓ Оновлень немає",
+                            message = "У вас встановлена остання версія ($localVer).",
+                            positiveText = "Добре"
+                        ) {}
                     }
                 }
             } catch (_: Exception) {
                 if (!silentIfLatest) {
                     mainHandler.post {
-                        Toast.makeText(context, "Не вдалося перевірити оновлення", Toast.LENGTH_SHORT).show()
+                        CustomDialog.showMessage(
+                            context = context,
+                            title = "✕ Помилка мережі",
+                            message = "Не вдалося перевірити оновлення. Перевірте інтернет.",
+                            positiveText = "Добре"
+                        ) {}
                     }
                 }
             }
@@ -78,7 +87,6 @@ object AppUpdater {
 
     private fun downloadAndInstall(context: Context, apkUrl: String) {
         val mainHandler = Handler(Looper.getMainLooper())
-        Toast.makeText(context, "Завантаження оновлення...", Toast.LENGTH_SHORT).show()
         thread {
             try {
                 val conn = (URL(apkUrl).openConnection() as HttpURLConnection).apply {
@@ -107,7 +115,12 @@ object AppUpdater {
                 }
             } catch (_: Exception) {
                 mainHandler.post {
-                    Toast.makeText(context, "Помилка завантаження APK", Toast.LENGTH_SHORT).show()
+                    CustomDialog.showMessage(
+                        context = context,
+                        title = "✕ Помилка завантаження",
+                        message = "Не вдалося завантажити файл оновлення.",
+                        positiveText = "Добре"
+                    ) {}
                 }
             }
         }

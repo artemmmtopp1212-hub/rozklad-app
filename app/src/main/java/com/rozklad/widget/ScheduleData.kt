@@ -231,7 +231,7 @@ object ScheduleData {
                     statusSub = "Останній до ${bell.end}",
                     timerLabel = "На сьогодні все",
                     timerValue = "Вільний",
-                    timerSub = "Відпочивай ❄"
+                    timerSub = "Відпочивай ✦"
                 )
             }
         }
