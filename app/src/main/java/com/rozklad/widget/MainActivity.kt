@@ -318,6 +318,42 @@ class MainActivity : AppCompatActivity() {
             AppUpdater.checkForUpdates(this, silentIfLatest = false)
         }
 
+        findViewById<Button>(R.id.btn_share_schedule).setOnClickListener { btn ->
+            bounceView(btn)
+            ShareHelper.showShareDialog(
+                this,
+                "✦ Поділитися розкладом",
+                ShareHelper.buildScheduleText(selectedDay, showAllDays)
+            )
+        }
+
+        findViewById<Button>(R.id.btn_share_dtek).setOnClickListener { btn ->
+            bounceView(btn)
+            ShareHelper.showShareDialog(
+                this,
+                "◆ Поділитися графіком світла",
+                ShareHelper.buildDtekText(this, dtekShowTomorrow)
+            )
+        }
+
+        findViewById<Button>(R.id.btn_share_hw).setOnClickListener { btn ->
+            bounceView(btn)
+            ShareHelper.showShareDialog(
+                this,
+                "◈ Поділитися ДЗ",
+                ShareHelper.buildHomeworkText(homeworkItems, selectedCourseFilter)
+            )
+        }
+
+        findViewById<Button>(R.id.btn_share_tomorrow).setOnClickListener { btn ->
+            bounceView(btn)
+            ShareHelper.showShareDialog(
+                this,
+                "✦ Все на завтра",
+                ShareHelper.buildTomorrowDigest(this, homeworkItems)
+            )
+        }
+
         AppUpdater.checkForUpdates(this, silentIfLatest = true)
         applyTheme()
         render()
