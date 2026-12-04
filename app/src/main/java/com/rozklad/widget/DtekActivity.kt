@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -69,11 +70,15 @@ class DtekActivity : AppCompatActivity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.userAgentString = settings.userAgentString.replace("; wv", "")
+            CookieManager.getInstance().setAcceptCookie(true)
+            CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
             addJavascriptInterface(DtekBridge(), "DtekBridge")
             webChromeClient = WebChromeClient()
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
+                    CookieManager.getInstance().flush()
+                    autoFillAddress()
                     extractSchedule(silent = true)
                 }
             }
@@ -92,6 +97,31 @@ class DtekActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         handler.removeCallbacks(autoPoll)
+        CookieManager.getInstance().flush()
+    }
+
+    private fun autoFillAddress() {
+        val js = """
+            (function() {
+              try {
+                function setVal(el, val) {
+                  if (!el || el.value) return;
+                  el.focus();
+                  el.value = val;
+                  el.dispatchEvent(new Event('input', { bubbles: true }));
+                  el.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                setVal(document.querySelector('input[name="city"], #city'), '${DtekStore.CITY}');
+                setTimeout(function() {
+                  setVal(document.querySelector('input[name="street"], #street'), '${DtekStore.STREET}');
+                }, 400);
+                setTimeout(function() {
+                  setVal(document.querySelector('input[name="house_num"], #house_num'), '${DtekStore.HOUSE}');
+                }, 800);
+              } catch (e) {}
+            })();
+        """.trimIndent()
+        webView.evaluateJavascript(js, null)
     }
 
     private fun extractSchedule(silent: Boolean) {
