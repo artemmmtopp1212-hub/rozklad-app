@@ -24,6 +24,13 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Normalize keystore alias
+        run: |
+          ALIAS=$(keytool -list -keystore app/rozklad.p12 -storepass rozklad123 | grep PrivateKeyEntry | cut -d',' -f1)
+          if [ "$ALIAS" != "rozklad" ] && [ -n "$ALIAS" ]; then
+            keytool -changealias -alias "$ALIAS" -destalias "rozklad" -keystore app/rozklad.p12 -storepass rozklad123 -keypass rozklad123
+          fi
+
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
 
