@@ -23,6 +23,7 @@ import androidx.appcompat.app.AppCompatActivity
 class MainActivity : AppCompatActivity() {
 
     private var selectedDay = ScheduleData.defaultTodayIndex()
+    private var showAllDays = false
     private var currentTab = 0 // 0 = schedule, 1 = dtek
     private val handler = Handler(Looper.getMainLooper())
     private val ticker = object : Runnable {
@@ -44,6 +45,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var dateView: TextView
     private lateinit var statusView: TextView
     private lateinit var timerView: TextView
+    private lateinit var btnViewMode: Button
+    private lateinit var daysBar: LinearLayout
 
     private lateinit var btnSelectQueue: Button
     private lateinit var dtekTitleView: TextView
@@ -67,6 +70,8 @@ class MainActivity : AppCompatActivity() {
         dateView = findViewById(R.id.app_date)
         statusView = findViewById(R.id.app_status)
         timerView = findViewById(R.id.app_timer)
+        btnViewMode = findViewById(R.id.btn_view_mode)
+        daysBar = findViewById(R.id.app_days_bar)
 
         btnSelectQueue = findViewById(R.id.btn_select_queue)
         dtekTitleView = findViewById(R.id.app_dtek_title)
@@ -79,10 +84,17 @@ class MainActivity : AppCompatActivity() {
         val boldFont = loadManrope(800)
         navSchedule.typeface = boldFont
         navDtek.typeface = boldFont
+        btnViewMode.typeface = boldFont
         btnSelectQueue.typeface = boldFont
         dtekTitleView.typeface = boldFont
         dtekCdValueView.typeface = boldFont
         findViewById<TextView>(R.id.app_dtek_header).typeface = boldFont
+
+        btnViewMode.setOnClickListener {
+            bounceView(btnViewMode)
+            showAllDays = !showAllDays
+            render()
+        }
 
         navSchedule.setOnClickListener { switchTab(0, navSchedule) }
         navDtek.setOnClickListener { switchTab(1, navDtek) }
@@ -266,6 +278,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         // Render Schedule tab
+        btnViewMode.text = if (showAllDays) "По днях" else "Всі дні"
+        daysBar.visibility = if (showAllDays) View.GONE else View.VISIBLE
+
         dayButtons.forEachIndexed { i, btn ->
             val active = i == state.dayIndex
             btn.setBackgroundResource(if (active) R.drawable.widget_pill_active else 0)
@@ -273,59 +288,82 @@ class MainActivity : AppCompatActivity() {
         }
 
         lessonsContainer.removeAllViews()
-        day.lessons.forEachIndexed { i, lesson ->
-            val bell = ScheduleData.bells.getOrNull(i) ?: return@forEachIndexed
-            val isActive = i == state.activeLessonIndex
+        if (showAllDays) {
+            var animIdx = 0
+            ScheduleData.days.forEachIndexed { dIdx, d ->
+                val dayHeader = TextView(this).apply {
+                    text = if (dIdx == state.todayIndex) "${d.fullName} · Сьогодні" else d.fullName
+                    textSize = 15f
+                    typeface = loadManrope(800)
+                    setTextColor(if (dIdx == state.todayIndex) Color.parseColor("#30D158") else Color.parseColor("#8E8E93"))
+                    setPadding(8, if (dIdx == 0) 4 else 18, 8, 8)
+                }
+                lessonsContainer.addView(dayHeader)
 
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(28, 22, 28, 22)
-                setBackgroundResource(if (isActive) R.drawable.widget_row_active else R.drawable.card_bg)
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { bottomMargin = 14 }
-            }
-
-            val timeTv = TextView(this).apply {
-                text = "${bell.start}\n${bell.end}"
-                textSize = 12f
-                typeface = loadManrope(700)
-                setTextColor(if (isActive) Color.WHITE else Color.parseColor("#8E8E93"))
-                layoutParams = LinearLayout.LayoutParams(130, LinearLayout.LayoutParams.WRAP_CONTENT)
-            }
-
-            val subjTv = TextView(this).apply {
-                text = lesson.resolve(state.isEvenDay)
-                textSize = 16f
-                typeface = loadManrope(800)
-                setTextColor(Color.WHITE)
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            }
-
-            row.addView(timeTv)
-            row.addView(subjTv)
-            row.alpha = 0f
-            row.translationY = 26f
-            row.animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setStartDelay((i * 45).toLong())
-                .setDuration(260)
-                .start()
-
-            if (isActive) {
-                ObjectAnimator.ofFloat(row, "alpha", 1f, 0.72f, 1f).apply {
-                    duration = 2200
-                    repeatCount = ValueAnimator.INFINITE
-                    startDelay = 300
-                    start()
+                d.lessons.forEachIndexed { i, lesson ->
+                    val bell = ScheduleData.bells.getOrNull(i) ?: return@forEachIndexed
+                    val isActive = dIdx == state.todayIndex && i == state.activeLessonIndex
+                    addLessonRow(bell, lesson.resolve(state.isEvenDay), isActive, animIdx++)
                 }
             }
-
-            lessonsContainer.addView(row)
+        } else {
+            day.lessons.forEachIndexed { i, lesson ->
+                val bell = ScheduleData.bells.getOrNull(i) ?: return@forEachIndexed
+                val isActive = i == state.activeLessonIndex
+                addLessonRow(bell, lesson.resolve(state.isEvenDay), isActive, i)
+            }
         }
+    }
+
+    private fun addLessonRow(bell: BellSlot, title: String, isActive: Boolean, animIndex: Int) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(28, 22, 28, 22)
+            setBackgroundResource(if (isActive) R.drawable.widget_row_active else R.drawable.card_bg)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = 12 }
+        }
+
+        val timeTv = TextView(this).apply {
+            text = "${bell.start}\n${bell.end}"
+            textSize = 12f
+            typeface = loadManrope(700)
+            setTextColor(if (isActive) Color.WHITE else Color.parseColor("#8E8E93"))
+            layoutParams = LinearLayout.LayoutParams(130, LinearLayout.LayoutParams.WRAP_CONTENT)
+        }
+
+        val subjTv = TextView(this).apply {
+            text = title
+            textSize = 16f
+            typeface = loadManrope(800)
+            setTextColor(Color.WHITE)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+
+        row.addView(timeTv)
+        row.addView(subjTv)
+        row.alpha = 0f
+        row.translationY = 22f
+        row.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setStartDelay((animIndex.coerceAtMost(12) * 30).toLong())
+            .setDuration(220)
+            .start()
+
+        if (isActive) {
+            ObjectAnimator.ofFloat(row, "alpha", 1f, 0.72f, 1f).apply {
+                duration = 2200
+                repeatCount = ValueAnimator.INFINITE
+                startDelay = 300
+                start()
+            }
+        }
+
+        lessonsContainer.addView(row)
     }
 
     private fun loadManrope(weight: Int): Typeface {
