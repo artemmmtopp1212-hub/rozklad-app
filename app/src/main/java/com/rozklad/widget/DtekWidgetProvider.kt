@@ -42,10 +42,10 @@ class DtekWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.dtek_widget_details, dtek.details)
             views.setTextViewText(
                 R.id.dtek_widget_time,
-                if (dtek.updatedAt.isNotEmpty()) "Оновлено ${dtek.updatedAt}" else "Натисни"
+                if (dtek.updatedAt.isNotEmpty()) "Оновлено ${dtek.updatedAt}" else "Оновлюється..."
             )
 
-            val intent = Intent(context, DtekActivity::class.java)
+            val intent = Intent(context, MainActivity::class.java)
             val pi = PendingIntent.getActivity(
                 context, 200, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -59,6 +59,11 @@ class DtekWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
         for (id in appWidgetIds) {
             updateWidget(context, manager, id)
+        }
+        DtekFetcher.fetchAsync(context) {
+            for (id in appWidgetIds) {
+                updateWidget(context, manager, id)
+            }
         }
     }
 }

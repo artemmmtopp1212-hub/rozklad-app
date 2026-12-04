@@ -68,10 +68,23 @@ class MainActivity : AppCompatActivity() {
         navDtek.setOnClickListener { switchTab(1, navDtek) }
 
         findViewById<Button>(R.id.btn_open_dtek).setOnClickListener {
-            startActivity(Intent(this, DtekActivity::class.java))
+            dtekSubView.text = "Оновлення графіка..."
+            DtekFetcher.fetchAsync(this) { status ->
+                if (status != null) {
+                    render()
+                    DtekWidgetProvider.updateAllWidgets(this)
+                } else {
+                    startActivity(Intent(this, DtekActivity::class.java))
+                }
+            }
         }
         findViewById<LinearLayout>(R.id.card_dtek).setOnClickListener {
-            startActivity(Intent(this, DtekActivity::class.java))
+            DtekFetcher.fetchAsync(this) { status ->
+                if (status != null) {
+                    render()
+                    DtekWidgetProvider.updateAllWidgets(this)
+                }
+            }
         }
 
         dayButtons = listOf(
@@ -114,6 +127,10 @@ class MainActivity : AppCompatActivity() {
         }
 
         AppUpdater.checkForUpdates(this, silentIfLatest = true)
+        DtekFetcher.fetchAsync(this) {
+            render()
+            DtekWidgetProvider.updateAllWidgets(this)
+        }
         render()
     }
 
