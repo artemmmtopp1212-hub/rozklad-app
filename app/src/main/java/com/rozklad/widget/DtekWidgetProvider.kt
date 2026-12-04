@@ -30,11 +30,9 @@ class DtekWidgetProvider : AppWidgetProvider() {
                 ScheduleWidgetProvider.createWinterSnowBitmap(720, 200)
             )
 
-            val shortStatus = when {
-                dtek.summary.contains("Немає", ignoreCase = true) -> "Немає світла"
-                dtek.summary.contains("Світло є", ignoreCase = true) -> "Світло є"
-                else -> "Оновити"
-            }
+            val shortStatus = dtek.summary
+                .removePrefix("Черга 8.1 · ")
+                .ifBlank { "Оновити" }
 
             views.setTextViewText(R.id.dtek_widget_status, shortStatus)
             views.setTextColor(
