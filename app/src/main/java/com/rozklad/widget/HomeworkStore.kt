@@ -33,7 +33,7 @@ object HomeworkStore {
     private const val PREFS = "homework_prefs"
     private const val KEY_JSON = "cached_json"
     private const val KEY_DONE = "done_keys"
-    const val SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxAEkPTVK296fSuVMKee2NSIcYHjQCG4CmYO8E4LkLEMDy7ETtXmtiM1KhWH96rAdc2Ew/exec"
+    const val SCRIPT_URL = "https://script.google.com/macros/s/AKfycby5P1gl_kxiEbBmhiWMSAaUjYrJ0QpH-8vMIG4evZL57B-49EtuhAYf0dnOGtoYFpBnxA/exec"
 
     fun fetchAsync(context: Context, onDone: ((List<HomeworkItem>?) -> Unit)? = null) {
         val mainHandler = Handler(Looper.getMainLooper())
