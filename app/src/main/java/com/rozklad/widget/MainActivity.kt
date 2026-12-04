@@ -3,6 +3,8 @@ package com.rozklad.widget
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.graphics.Color
+import android.graphics.Typeface
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -114,6 +116,7 @@ class MainActivity : AppCompatActivity() {
             val timeTv = TextView(this).apply {
                 text = "${bell.start}\n${bell.end}"
                 textSize = 12f
+                typeface = loadManrope(700)
                 setTextColor(if (isActive) Color.WHITE else Color.parseColor("#8E8E93"))
                 layoutParams = LinearLayout.LayoutParams(130, LinearLayout.LayoutParams.WRAP_CONTENT)
             }
@@ -121,6 +124,7 @@ class MainActivity : AppCompatActivity() {
             val subjTv = TextView(this).apply {
                 text = lesson.resolve(state.isEvenDay)
                 textSize = 16f
+                typeface = loadManrope(800)
                 setTextColor(Color.WHITE)
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
@@ -128,6 +132,20 @@ class MainActivity : AppCompatActivity() {
             row.addView(timeTv)
             row.addView(subjTv)
             lessonsContainer.addView(row)
+        }
+    }
+
+    private fun loadManrope(weight: Int): Typeface {
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Typeface.Builder(assets, "fonts/Manrope.ttf")
+                    .setFontVariationSettings("'wght' $weight")
+                    .build()
+            } else {
+                Typeface.createFromAsset(assets, "fonts/Manrope.ttf")
+            }
+        } catch (_: Exception) {
+            Typeface.create("sans-serif", Typeface.BOLD)
         }
     }
 }
