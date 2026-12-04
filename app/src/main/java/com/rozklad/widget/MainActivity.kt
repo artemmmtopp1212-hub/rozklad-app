@@ -1,0 +1,128 @@
+package com.rozklad.widget
+
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.graphics.Color
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.Gravity
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+
+class MainActivity : AppCompatActivity() {
+
+    private var selectedDay = ScheduleData.defaultTodayIndex()
+    private val handler = Handler(Looper.getMainLooper())
+    private val ticker = object : Runnable {
+        override fun run() {
+            render()
+            handler.postDelayed(this, 30_000L)
+        }
+    }
+
+    private lateinit var dateView: TextView
+    private lateinit var statusView: TextView
+    private lateinit var timerView: TextView
+    private lateinit var lessonsContainer: LinearLayout
+    private lateinit var dayButtons: List<Button>
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        dateView = findViewById(R.id.app_date)
+        statusView = findViewById(R.id.app_status)
+        timerView = findViewById(R.id.app_timer)
+        lessonsContainer = findViewById(R.id.app_lessons)
+
+        dayButtons = listOf(
+            findViewById(R.id.app_btn_mon),
+            findViewById(R.id.app_btn_tue),
+            findViewById(R.id.app_btn_wed),
+            findViewById(R.id.app_btn_thu),
+            findViewById(R.id.app_btn_fri)
+        )
+
+        dayButtons.forEachIndexed { idx, btn ->
+            btn.setOnClickListener {
+                selectedDay = idx
+                render()
+            }
+        }
+
+        findViewById<Button>(R.id.btn_pin_widget).setOnClickListener {
+            val manager = AppWidgetManager.getInstance(this)
+            val provider = ComponentName(this, ScheduleWidgetProvider::class.java)
+            if (manager.isRequestPinAppWidgetSupported) {
+                manager.requestPinAppWidget(provider, null, null)
+            }
+            ScheduleWidgetProvider.updateAllWidgets(this)
+        }
+
+        render()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        handler.post(ticker)
+        ScheduleWidgetProvider.updateAllWidgets(this)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        handler.removeCallbacks(ticker)
+    }
+
+    private fun render() {
+        val state = ScheduleData.computeState(selectedDay)
+        val day = ScheduleData.days[state.dayIndex]
+
+        dateView.text = state.dateLabel
+        statusView.text = "${state.statusLabel}: ${state.statusValue}"
+        timerView.text = "${state.timerLabel}: ${state.timerValue}"
+
+        dayButtons.forEachIndexed { i, btn ->
+            val active = i == state.dayIndex
+            btn.setBackgroundResource(if (active) R.drawable.widget_pill_active else 0)
+            btn.setTextColor(if (active) Color.WHITE else Color.parseColor("#8E8E93"))
+        }
+
+        lessonsContainer.removeAllViews()
+        day.lessons.forEachIndexed { i, lesson ->
+            val bell = ScheduleData.bells.getOrNull(i) ?: return@forEachIndexed
+            val isActive = i == state.activeLessonIndex
+
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(28, 22, 28, 22)
+                setBackgroundResource(if (isActive) R.drawable.widget_row_active else R.drawable.card_bg)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = 14 }
+            }
+
+            val timeTv = TextView(this).apply {
+                text = "${bell.start}\n${bell.end}"
+                textSize = 12f
+                setTextColor(if (isActive) Color.WHITE else Color.parseColor("#8E8E93"))
+                layoutParams = LinearLayout.LayoutParams(130, LinearLayout.LayoutParams.WRAP_CONTENT)
+            }
+
+            val subjTv = TextView(this).apply {
+                text = lesson.resolve(state.isEvenDay)
+                textSize = 16f
+                setTextColor(Color.WHITE)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+
+            row.addView(timeTv)
+            row.addView(subjTv)
+            lessonsContainer.addView(row)
+        }
+    }
+}
