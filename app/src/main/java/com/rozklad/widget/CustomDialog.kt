@@ -46,6 +46,7 @@ object CustomDialog {
         message: String,
         positiveText: String,
         negativeText: String? = null,
+        onNegative: (() -> Unit)? = null,
         onPositive: () -> Unit
     ) {
         val theme = ThemeStore.getTheme(context)
@@ -91,7 +92,10 @@ object CustomDialog {
                 setTextColor(Color.parseColor("#8E8E93"))
                 background = glassBg(Color.argb(18, 255, 255, 255), 999f, 25)
                 setPadding(28, 12, 28, 12)
-                setOnClickListener { dialog.dismiss() }
+                setOnClickListener {
+                    dialog.dismiss()
+                    onNegative?.invoke()
+                }
             }
             btnRow.addView(negBtn)
         }

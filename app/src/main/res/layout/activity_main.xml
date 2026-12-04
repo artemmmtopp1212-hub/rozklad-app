@@ -394,7 +394,81 @@
                 </LinearLayout>
             </ScrollView>
 
-            <!-- TAB 3: SETTINGS -->
+            <!-- TAB 3: HOMEWORK (CLASSROOM) -->
+            <ScrollView
+                android:id="@+id/tab_homework"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:fillViewport="true"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="20dp"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="10dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/app_hw_header"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="◈ Домашка"
+                            android:textColor="#FFFFFF"
+                            android:textSize="26sp"
+                            android:textStyle="bold" />
+
+                        <Button
+                            android:id="@+id/btn_hw_filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="34dp"
+                            android:background="@drawable/widget_pill_bg"
+                            android:paddingHorizontal="12dp"
+                            android:text="Всі ▾"
+                            android:textAllCaps="false"
+                            android:textColor="#FFFFFF"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <Button
+                            android:id="@+id/btn_hw_refresh"
+                            android:layout_width="36dp"
+                            android:layout_height="34dp"
+                            android:layout_marginStart="6dp"
+                            android:background="@drawable/widget_pill_bg"
+                            android:text="↻"
+                            android:textColor="#FFFFFF"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/app_hw_sub"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Google Classroom · Натисніть на завдання"
+                        android:textColor="#8E8E93"
+                        android:textSize="12sp" />
+
+                    <LinearLayout
+                        android:id="@+id/app_hw_list"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </ScrollView>
+
+            <!-- TAB 4: SETTINGS -->
             <ScrollView
                 android:id="@+id/tab_settings"
                 android:layout_width="match_parent"
@@ -529,7 +603,7 @@
                 android:singleLine="true"
                 android:text="✦ Розклад"
                 android:textColor="#FFFFFF"
-                android:textSize="13sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -543,7 +617,21 @@
                 android:singleLine="true"
                 android:text="◆ Світло"
                 android:textColor="#8E8E93"
-                android:textSize="13sp"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/nav_homework"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:gravity="center"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:text="◈ ДЗ"
+                android:textColor="#8E8E93"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -557,7 +645,7 @@
                 android:singleLine="true"
                 android:text="⚙ Меню"
                 android:textColor="#8E8E93"
-                android:textSize="13sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>

@@ -4,8 +4,14 @@ import android.Manifest
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.appwidget.AppWidgetManager
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.widget.Toast
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -29,7 +35,9 @@ class MainActivity : AppCompatActivity() {
     private var selectedDay = ScheduleData.defaultTodayIndex()
     private var showAllDays = false
     private var dtekShowTomorrow = false
-    private var currentTab = 0 // 0 = schedule, 1 = dtek, 2 = settings
+    private var selectedCourseFilter = "Всі"
+    private var homeworkItems: List<HomeworkItem> = emptyList()
+    private var currentTab = 0 // 0 = schedule, 1 = dtek, 2 = homework, 3 = settings
     private val handler = Handler(Looper.getMainLooper())
     private val ticker = object : Runnable {
         override fun run() {
@@ -47,10 +55,12 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var tabSchedule: ScrollView
     private lateinit var tabDtek: ScrollView
+    private lateinit var tabHomework: ScrollView
     private lateinit var tabSettings: ScrollView
 
     private lateinit var navSchedule: TextView
     private lateinit var navDtek: TextView
+    private lateinit var navHomework: TextView
     private lateinit var navSettings: TextView
 
     private lateinit var dateView: TextView
@@ -70,6 +80,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var dtekProgress: ProgressBar
     private lateinit var dtekIntervalsContainer: LinearLayout
 
+    private lateinit var btnHwFilter: Button
+    private lateinit var btnHwRefresh: Button
+    private lateinit var hwSubView: TextView
+    private lateinit var hwListContainer: LinearLayout
+
     private lateinit var themesContainer: LinearLayout
     private lateinit var btnToggleSnow: Button
     private lateinit var btnToggleNotif: Button
@@ -87,10 +102,12 @@ class MainActivity : AppCompatActivity() {
 
         tabSchedule = findViewById(R.id.tab_schedule)
         tabDtek = findViewById(R.id.tab_dtek)
+        tabHomework = findViewById(R.id.tab_homework)
         tabSettings = findViewById(R.id.tab_settings)
 
         navSchedule = findViewById(R.id.nav_schedule)
         navDtek = findViewById(R.id.nav_dtek)
+        navHomework = findViewById(R.id.nav_homework)
         navSettings = findViewById(R.id.nav_settings)
 
         dateView = findViewById(R.id.app_date)
@@ -110,6 +127,11 @@ class MainActivity : AppCompatActivity() {
         dtekProgress = findViewById(R.id.dtek_progress)
         dtekIntervalsContainer = findViewById(R.id.app_dtek_intervals)
 
+        btnHwFilter = findViewById(R.id.btn_hw_filter)
+        btnHwRefresh = findViewById(R.id.btn_hw_refresh)
+        hwSubView = findViewById(R.id.app_hw_sub)
+        hwListContainer = findViewById(R.id.app_hw_list)
+
         themesContainer = findViewById(R.id.settings_themes_container)
         btnToggleSnow = findViewById(R.id.btn_toggle_snow)
         btnToggleNotif = findViewById(R.id.btn_toggle_notif)
@@ -119,11 +141,14 @@ class MainActivity : AppCompatActivity() {
         val boldFont = loadManrope(800)
         navSchedule.typeface = boldFont
         navDtek.typeface = boldFont
+        navHomework.typeface = boldFont
         navSettings.typeface = boldFont
         btnViewMode.typeface = boldFont
         btnSelectQueue.typeface = boldFont
         btnDtekToday.typeface = boldFont
         btnDtekTomorrow.typeface = boldFont
+        btnHwFilter.typeface = boldFont
+        btnHwRefresh.typeface = boldFont
         dtekTitleView.typeface = boldFont
         dtekCdValueView.typeface = boldFont
         btnToggleSnow.typeface = boldFont
@@ -131,12 +156,42 @@ class MainActivity : AppCompatActivity() {
         btnSettingsQueue.typeface = boldFont
         findViewById<TextView>(R.id.app_sched_title).typeface = boldFont
         findViewById<TextView>(R.id.app_dtek_header).typeface = boldFont
+        findViewById<TextView>(R.id.app_hw_header).typeface = boldFont
         findViewById<TextView>(R.id.app_settings_title).typeface = boldFont
         findViewById<TextView>(R.id.app_version_label).text = "Швидкий Доступ · v${BuildConfig.VERSION_NAME}"
 
         navSchedule.setOnClickListener { switchTab(0, navSchedule) }
         navDtek.setOnClickListener { switchTab(1, navDtek) }
-        navSettings.setOnClickListener { switchTab(2, navSettings) }
+        navHomework.setOnClickListener { switchTab(2, navHomework) }
+        navSettings.setOnClickListener { switchTab(3, navSettings) }
+
+        btnHwFilter.setOnClickListener {
+            bounceView(btnHwFilter)
+            showCourseFilterPicker()
+        }
+
+        btnHwRefresh.setOnClickListener {
+            bounceView(btnHwRefresh)
+            hwSubView.text = "Оновлення з Classroom..."
+            HomeworkStore.fetchAsync(this) { list ->
+                if (list != null) {
+                    homeworkItems = list
+                    hwSubView.text = "Google Classroom · ${list.size} завдань"
+                } else {
+                    hwSubView.text = "Не вдалося оновити"
+                }
+                renderHomework()
+            }
+        }
+
+        homeworkItems = HomeworkStore.loadCached(this)
+        HomeworkStore.fetchAsync(this) { list ->
+            if (list != null) {
+                homeworkItems = list
+                hwSubView.text = "Google Classroom · ${list.size} завдань"
+                renderHomework()
+            }
+        }
 
         btnViewMode.setOnClickListener {
             bounceView(btnViewMode)
@@ -255,6 +310,151 @@ class MainActivity : AppCompatActivity() {
         AppUpdater.checkForUpdates(this, silentIfLatest = true)
         applyTheme()
         render()
+        renderHomework()
+    }
+
+    private fun showCourseFilterPicker() {
+        val courses = listOf("Всі") + homeworkItems.map { it.course }.filter { it.isNotBlank() }.distinct().sorted()
+        val idx = courses.indexOf(selectedCourseFilter).coerceAtLeast(0)
+        CustomDialog.showListPicker(
+            context = this,
+            title = "◈ Предмет Classroom",
+            items = courses,
+            selectedIndex = idx
+        ) { which ->
+            selectedCourseFilter = courses[which]
+            btnHwFilter.text = if (selectedCourseFilter == "Всі") "Всі ▾" else "${selectedCourseFilter.take(10)} ▾"
+            renderHomework()
+        }
+    }
+
+    private fun renderHomework() {
+        val theme = ThemeStore.getTheme(this)
+        val bold = loadManrope(800)
+        val med = loadManrope(600)
+        hwListContainer.removeAllViews()
+
+        val filtered = if (selectedCourseFilter == "Всі") {
+            homeworkItems
+        } else {
+            homeworkItems.filter { it.course == selectedCourseFilter }
+        }
+
+        if (filtered.isEmpty()) {
+            val tv = TextView(this).apply {
+                text = "Завантаження завдань..."
+                textSize = 14f
+                typeface = med
+                setTextColor(Color.parseColor("#8E8E93"))
+                setPadding(16, 20, 16, 20)
+            }
+            hwListContainer.addView(tv)
+            return
+        }
+
+        filtered.take(40).forEachIndexed { idx, item ->
+            val done = HomeworkStore.isDone(this, item.uniqueKey)
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(36, 28, 36, 28)
+                background = GradientDrawable().apply {
+                    setColor(theme.cardColor)
+                    cornerRadius = 36f
+                    if (done) setStroke(2, Color.argb(60, 48, 209, 88))
+                }
+                alpha = if (done) 0.55f else 1f
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = 14 }
+            }
+
+            val topRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+
+            val courseTv = TextView(this).apply {
+                text = if (done) "✓  ${item.course}" else item.course
+                textSize = 12f
+                typeface = bold
+                setTextColor(if (done) Color.parseColor("#30D158") else Color.parseColor("#FF9500"))
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            topRow.addView(courseTv)
+
+            if (item.due.isNotBlank()) {
+                val dueTv = TextView(this).apply {
+                    text = "до ${item.due}"
+                    textSize = 11f
+                    typeface = bold
+                    setTextColor(Color.parseColor("#8E8E93"))
+                }
+                topRow.addView(dueTv)
+            }
+
+            val titleTv = TextView(this).apply {
+                text = item.title
+                textSize = 15f
+                typeface = bold
+                setTextColor(Color.WHITE)
+                setPadding(0, 8, 0, 0)
+                maxLines = 2
+            }
+
+            card.addView(topRow)
+            card.addView(titleTv)
+
+            if (item.description.isNotBlank()) {
+                val descTv = TextView(this).apply {
+                    text = item.description.replace("\n", " ").trim()
+                    textSize = 12f
+                    typeface = med
+                    setTextColor(Color.parseColor("#8E8E93"))
+                    setPadding(0, 6, 0, 0)
+                    maxLines = 2
+                }
+                card.addView(descTv)
+            }
+
+            card.setOnClickListener {
+                bounceView(card)
+                showHomeworkDialog(item)
+            }
+
+            card.translationY = 18f
+            card.animate().translationY(0f).setStartDelay((idx.coerceAtMost(10) * 25).toLong()).setDuration(200).start()
+            hwListContainer.addView(card)
+        }
+    }
+
+    private fun showHomeworkDialog(item: HomeworkItem) {
+        val done = HomeworkStore.isDone(this, item.uniqueKey)
+        val fullText = buildString {
+            append(item.title)
+            if (item.description.isNotBlank()) {
+                append("\n\n")
+                append(item.description.trim())
+            }
+            if (item.due.isNotBlank()) {
+                append("\n\nТермін здачі: ${item.due}")
+            }
+        }
+        CustomDialog.showMessage(
+            context = this,
+            title = "◈ ${item.course}",
+            message = fullText,
+            positiveText = "⎘ Копіювати",
+            negativeText = if (done) "✕ Не зроблено" else "✓ Зроблено",
+            onNegative = {
+                HomeworkStore.toggleDone(this, item.uniqueKey)
+                renderHomework()
+            }
+        ) {
+            val cb = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            cb.setPrimaryClip(ClipData.newPlainText("ДЗ", fullText))
+            Toast.makeText(this, "Скопійовано!", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun applyTheme() {
@@ -349,8 +549,8 @@ class MainActivity : AppCompatActivity() {
         val prevTab = currentTab
         currentTab = target
 
-        val tabs = listOf(tabSchedule, tabDtek, tabSettings)
-        val navs = listOf(navSchedule, navDtek, navSettings)
+        val tabs = listOf(tabSchedule, tabDtek, tabHomework, tabSettings)
+        val navs = listOf(navSchedule, navDtek, navHomework, navSettings)
         val incoming = tabs[target]
         val outgoing = tabs[prevTab]
         val slideOffset = if (target > prevTab) 52f else -52f
