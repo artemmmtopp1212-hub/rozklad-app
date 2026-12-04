@@ -239,7 +239,7 @@ class MainActivity : AppCompatActivity() {
     private fun renderThemeOptions() {
         val activeTheme = ThemeStore.getTheme(this)
         themesContainer.removeAllViews()
-        AppTheme.values().forEach { theme ->
+        AppTheme.values().forEachIndexed { tIdx, theme ->
             val isSel = theme == activeTheme
             val row = TextView(this).apply {
                 text = if (isSel) "✓  ${theme.title}" else "◈  ${theme.title}"
@@ -263,6 +263,9 @@ class MainActivity : AppCompatActivity() {
                     render()
                 }
             }
+            row.alpha = 0f
+            row.translationY = 14f
+            row.animate().alpha(1f).translationY(0f).setStartDelay((tIdx * 35).toLong()).setDuration(200).start()
             themesContainer.addView(row)
         }
     }
@@ -463,12 +466,17 @@ class MainActivity : AppCompatActivity() {
         row.addView(timeTv)
         row.addView(subjTv)
         row.alpha = 0f
-        row.translationY = 22f
+        row.translationY = 24f
+        row.scaleX = 0.96f
+        row.scaleY = 0.96f
         row.animate()
             .alpha(1f)
             .translationY(0f)
-            .setStartDelay((animIndex.coerceAtMost(12) * 30).toLong())
-            .setDuration(220)
+            .scaleX(1f)
+            .scaleY(1f)
+            .setStartDelay((animIndex.coerceAtMost(12) * 32).toLong())
+            .setDuration(240)
+            .setInterpolator(OvershootInterpolator(0.7f))
             .start()
 
         if (isActive) {

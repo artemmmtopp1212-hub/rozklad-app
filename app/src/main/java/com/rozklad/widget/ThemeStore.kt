@@ -19,6 +19,14 @@ enum class AppTheme(
         accentColor = Color.parseColor("#FFFFFF"),
         badgeBg = Color.parseColor("#FF9500")
     ),
+    GRAPHITE(
+        id = "graphite",
+        title = "Графіт",
+        bgColor = Color.parseColor("#0B0C10"),
+        cardColor = Color.parseColor("#1A1C23"),
+        accentColor = Color.parseColor("#D1D5DB"),
+        badgeBg = Color.parseColor("#6B7280")
+    ),
     ICE(
         id = "ice",
         title = "Крижана ніч",
@@ -42,6 +50,30 @@ enum class AppTheme(
         cardColor = Color.parseColor("#1B122C"),
         accentColor = Color.parseColor("#BF5AF2"),
         badgeBg = Color.parseColor("#AF52DE")
+    ),
+    RUBY(
+        id = "ruby",
+        title = "Рубін",
+        bgColor = Color.parseColor("#120508"),
+        cardColor = Color.parseColor("#260D14"),
+        accentColor = Color.parseColor("#FF453A"),
+        badgeBg = Color.parseColor("#FF3B30")
+    ),
+    AMBER(
+        id = "amber",
+        title = "Золотий пісок",
+        bgColor = Color.parseColor("#110B03"),
+        cardColor = Color.parseColor("#241908"),
+        accentColor = Color.parseColor("#FFD60A"),
+        badgeBg = Color.parseColor("#FF9F0A")
+    ),
+    SAKURA(
+        id = "sakura",
+        title = "Сакура",
+        bgColor = Color.parseColor("#12060D"),
+        cardColor = Color.parseColor("#25101D"),
+        accentColor = Color.parseColor("#FF6482"),
+        badgeBg = Color.parseColor("#FF375F")
     );
 
     companion object {

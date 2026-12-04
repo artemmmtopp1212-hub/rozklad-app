@@ -137,6 +137,11 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bmp)
 
+            val clipPath = Path().apply {
+                addRoundRect(0f, 0f, w.toFloat(), h.toFloat(), 44f, 44f, Path.Direction.CW)
+            }
+            canvas.clipPath(clipPath)
+
             val frostPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 shader = LinearGradient(
                     0f, 0f, 0f, 85f,
@@ -148,17 +153,17 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             canvas.drawRect(0f, 0f, w.toFloat(), 85f, frostPaint)
 
             val snowCapPath = Path().apply {
-                moveTo(0f, 0f)
-                lineTo(w.toFloat(), 0f)
-                lineTo(w.toFloat(), 12f)
-                cubicTo(680f, 20f, 650f, 9f, 610f, 16f)
-                cubicTo(575f, 22f, 560f, 28f, 548f, 12f)
-                cubicTo(520f, 7f, 480f, 18f, 445f, 10f)
-                cubicTo(410f, 20f, 385f, 14f, 360f, 22f)
-                cubicTo(345f, 28f, 332f, 10f, 295f, 13f)
-                cubicTo(255f, 16f, 225f, 7f, 185f, 16f)
-                cubicTo(155f, 24f, 140f, 30f, 125f, 12f)
-                cubicTo(90f, 8f, 50f, 19f, 0f, 13f)
+                moveTo(28f, 0f)
+                lineTo(w - 28f, 0f)
+                lineTo(w - 28f, 10f)
+                cubicTo(650f, 18f, 620f, 7f, 590f, 14f)
+                cubicTo(560f, 20f, 548f, 26f, 535f, 10f)
+                cubicTo(505f, 6f, 470f, 16f, 435f, 9f)
+                cubicTo(400f, 18f, 375f, 12f, 355f, 20f)
+                cubicTo(340f, 25f, 328f, 9f, 290f, 12f)
+                cubicTo(250f, 15f, 220f, 6f, 180f, 14f)
+                cubicTo(150f, 22f, 138f, 27f, 122f, 10f)
+                cubicTo(90f, 7f, 55f, 17f, 28f, 10f)
                 close()
             }
             val snowCapPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -176,15 +181,15 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             }
             canvas.drawPath(snowCapPath, snowCapPaint)
 
-            val icicleXs = floatArrayOf(42f, 78f, 142f, 215f, 346f, 430f, 556f, 645f)
-            val icicleHs = floatArrayOf(22f, 16f, 26f, 18f, 24f, 19f, 25f, 18f)
+            val icicleXs = floatArrayOf(64f, 102f, 148f, 220f, 348f, 430f, 548f, 638f)
+            val icicleHs = floatArrayOf(18f, 14f, 22f, 15f, 20f, 16f, 22f, 15f)
             for (k in icicleXs.indices) {
                 val ix = icicleXs[k]
                 val ih = icicleHs[k]
                 val icicle = Path().apply {
-                    moveTo(ix - 4f, 10f)
-                    lineTo(ix + 4f, 10f)
-                    lineTo(ix, 10f + ih)
+                    moveTo(ix - 3.5f, 8f)
+                    lineTo(ix + 3.5f, 8f)
+                    lineTo(ix, 8f + ih)
                     close()
                 }
                 canvas.drawPath(icicle, snowCapPaint)
