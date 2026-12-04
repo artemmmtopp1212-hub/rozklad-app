@@ -6,9 +6,18 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Shader
 import android.view.View
 import android.widget.RemoteViews
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.random.Random
 
 class ScheduleWidgetProvider : AppWidgetProvider() {
 
@@ -54,6 +63,7 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             val day = ScheduleData.days[state.dayIndex]
 
             val views = RemoteViews(context.packageName, R.layout.widget_schedule)
+            views.setImageViewBitmap(R.id.widget_snow_bg, createWinterSnowBitmap())
             views.setTextViewText(R.id.widget_date, state.dateLabel)
 
             // Open MainActivity when tapping title or right panel
@@ -125,6 +135,102 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.timer_sub, state.timerSub)
 
             manager.updateAppWidget(appWidgetId, views)
+        }
+
+        private fun createWinterSnowBitmap(): Bitmap {
+            val w = 720
+            val h = 360
+            val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bmp)
+
+            // Subtle icy frosted sheen at the top
+            val frostPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = LinearGradient(
+                    0f, 0f, 0f, 90f,
+                    Color.argb(42, 215, 238, 255),
+                    Color.TRANSPARENT,
+                    Shader.TileMode.CLAMP
+                )
+            }
+            canvas.drawRect(0f, 0f, w.toFloat(), 90f, frostPaint)
+
+            // Snowdrifts & hanging icicles along the top edge
+            val snowCapPath = Path().apply {
+                moveTo(0f, 0f)
+                lineTo(w.toFloat(), 0f)
+                lineTo(w.toFloat(), 14f)
+                cubicTo(680f, 22f, 650f, 10f, 610f, 18f)
+                cubicTo(575f, 26f, 560f, 34f, 548f, 14f)
+                cubicTo(520f, 8f, 480f, 20f, 445f, 12f)
+                cubicTo(410f, 24f, 385f, 16f, 360f, 26f)
+                cubicTo(345f, 32f, 332f, 12f, 295f, 15f)
+                cubicTo(255f, 18f, 225f, 8f, 185f, 18f)
+                cubicTo(155f, 28f, 140f, 36f, 125f, 14f)
+                cubicTo(90f, 10f, 50f, 22f, 0f, 15f)
+                close()
+            }
+            val snowCapPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.FILL
+                shader = LinearGradient(
+                    0f, 0f, 0f, 36f,
+                    intArrayOf(
+                        Color.argb(235, 255, 255, 255),
+                        Color.argb(215, 225, 240, 255),
+                        Color.argb(175, 175, 205, 240)
+                    ),
+                    floatArrayOf(0f, 0.55f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+            }
+            canvas.drawPath(snowCapPath, snowCapPaint)
+
+            // Icicles
+            val icicleXs = floatArrayOf(42f, 78f, 142f, 215f, 346f, 430f, 556f, 645f)
+            val icicleHs = floatArrayOf(28f, 20f, 34f, 22f, 30f, 24f, 32f, 24f)
+            for (k in icicleXs.indices) {
+                val ix = icicleXs[k]
+                val ih = icicleHs[k]
+                val icicle = Path().apply {
+                    moveTo(ix - 5f, 12f)
+                    lineTo(ix + 5f, 12f)
+                    lineTo(ix, 12f + ih)
+                    close()
+                }
+                canvas.drawPath(icicle, snowCapPaint)
+            }
+
+            val rng = Random(42)
+            val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.FILL
+            }
+            for (i in 0 until 65) {
+                val x = rng.nextFloat() * w
+                val y = rng.nextFloat() * h
+                val r = rng.nextFloat() * 3.2f + 1.1f
+                dotPaint.color = Color.argb(rng.nextInt(45, 145), 240, 248, 255)
+                canvas.drawCircle(x, y, r, dotPaint)
+            }
+
+            // 6-point ice crystals
+            val crystalPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = 1.6f
+                strokeCap = Paint.Cap.ROUND
+            }
+            for (i in 0 until 10) {
+                val cx = rng.nextFloat() * w
+                val cy = rng.nextFloat() * h
+                val cr = rng.nextFloat() * 6f + 5f
+                val rot = rng.nextFloat() * 3.14f
+                crystalPaint.color = Color.argb(rng.nextInt(65, 130), 225, 242, 255)
+                for (a in 0 until 3) {
+                    val ang = rot + a * 1.0472f
+                    val dx = cos(ang) * cr
+                    val dy = sin(ang) * cr
+                    canvas.drawLine(cx - dx, cy - dy, cx + dx, cy + dy, crystalPaint)
+                }
+            }
+            return bmp
         }
     }
 

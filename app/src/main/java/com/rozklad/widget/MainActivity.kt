@@ -62,6 +62,11 @@ class MainActivity : AppCompatActivity() {
             ScheduleWidgetProvider.updateAllWidgets(this)
         }
 
+        findViewById<Button>(R.id.btn_check_update).setOnClickListener {
+            AppUpdater.checkForUpdates(this, silentIfLatest = false)
+        }
+
+        AppUpdater.checkForUpdates(this, silentIfLatest = true)
         render()
     }
 
