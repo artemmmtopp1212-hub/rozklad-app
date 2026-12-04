@@ -2,9 +2,9 @@ package com.rozklad.widget
 
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
+import android.app.AlertDialog
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
-import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Build
@@ -27,7 +27,11 @@ class MainActivity : AppCompatActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private val ticker = object : Runnable {
         override fun run() {
-            render()
+            DtekFetcher.fetchAsync(this@MainActivity) {
+                render()
+                ScheduleWidgetProvider.updateAllWidgets(this@MainActivity)
+                DtekWidgetProvider.updateAllWidgets(this@MainActivity)
+            }
             handler.postDelayed(this, 30_000L)
         }
     }
@@ -40,8 +44,14 @@ class MainActivity : AppCompatActivity() {
     private lateinit var dateView: TextView
     private lateinit var statusView: TextView
     private lateinit var timerView: TextView
+
+    private lateinit var btnSelectQueue: Button
     private lateinit var dtekTitleView: TextView
-    private lateinit var dtekSubView: TextView
+    private lateinit var dtekUpdatedView: TextView
+    private lateinit var dtekCdLabelView: TextView
+    private lateinit var dtekCdValueView: TextView
+    private lateinit var dtekIntervalsContainer: LinearLayout
+
     private lateinit var lessonsContainer: LinearLayout
     private lateinit var dayButtons: List<Button>
 
@@ -57,33 +67,44 @@ class MainActivity : AppCompatActivity() {
         dateView = findViewById(R.id.app_date)
         statusView = findViewById(R.id.app_status)
         timerView = findViewById(R.id.app_timer)
+
+        btnSelectQueue = findViewById(R.id.btn_select_queue)
         dtekTitleView = findViewById(R.id.app_dtek_title)
-        dtekSubView = findViewById(R.id.app_dtek_sub)
+        dtekUpdatedView = findViewById(R.id.app_dtek_updated)
+        dtekCdLabelView = findViewById(R.id.app_dtek_cd_label)
+        dtekCdValueView = findViewById(R.id.app_dtek_cd_value)
+        dtekIntervalsContainer = findViewById(R.id.app_dtek_intervals)
         lessonsContainer = findViewById(R.id.app_lessons)
 
-        navSchedule.typeface = loadManrope(800)
-        navDtek.typeface = loadManrope(800)
+        val boldFont = loadManrope(800)
+        navSchedule.typeface = boldFont
+        navDtek.typeface = boldFont
+        btnSelectQueue.typeface = boldFont
+        dtekTitleView.typeface = boldFont
+        dtekCdValueView.typeface = boldFont
+        findViewById<TextView>(R.id.app_dtek_header).typeface = boldFont
 
         navSchedule.setOnClickListener { switchTab(0, navSchedule) }
         navDtek.setOnClickListener { switchTab(1, navDtek) }
 
-        findViewById<Button>(R.id.btn_open_dtek).setOnClickListener {
-            dtekSubView.text = "Оновлення графіка..."
-            DtekFetcher.fetchAsync(this) { status ->
-                if (status != null) {
-                    render()
-                    DtekWidgetProvider.updateAllWidgets(this)
-                } else {
-                    startActivity(Intent(this, DtekActivity::class.java))
-                }
+        btnSelectQueue.setOnClickListener {
+            bounceView(btnSelectQueue)
+            showQueuePicker()
+        }
+
+        findViewById<Button>(R.id.btn_open_dtek).setOnClickListener { btn ->
+            bounceView(btn)
+            dtekUpdatedView.text = "Оновлення..."
+            DtekFetcher.fetchAsync(this) {
+                render()
+                DtekWidgetProvider.updateAllWidgets(this)
             }
         }
+
         findViewById<LinearLayout>(R.id.card_dtek).setOnClickListener {
-            DtekFetcher.fetchAsync(this) { status ->
-                if (status != null) {
-                    render()
-                    DtekWidgetProvider.updateAllWidgets(this)
-                }
+            DtekFetcher.fetchAsync(this) {
+                render()
+                DtekWidgetProvider.updateAllWidgets(this)
             }
         }
 
@@ -96,7 +117,7 @@ class MainActivity : AppCompatActivity() {
         )
 
         dayButtons.forEachIndexed { idx, btn ->
-            btn.typeface = loadManrope(800)
+            btn.typeface = boldFont
             btn.setOnClickListener {
                 bounceView(btn)
                 selectedDay = idx
@@ -127,11 +148,29 @@ class MainActivity : AppCompatActivity() {
         }
 
         AppUpdater.checkForUpdates(this, silentIfLatest = true)
-        DtekFetcher.fetchAsync(this) {
-            render()
-            DtekWidgetProvider.updateAllWidgets(this)
-        }
         render()
+    }
+
+    private fun showQueuePicker() {
+        val groups = DtekStore.getGroups(this)
+        val labels = groups.map {
+            if (it.startsWith("100")) "ЦЕК ${it.removePrefix("100")}" else "Черга $it"
+        }.toTypedArray()
+        val currentIdx = groups.indexOf(DtekStore.getQueue(this)).coerceAtLeast(0)
+
+        AlertDialog.Builder(this)
+            .setTitle("Оберіть чергу ДТЕК")
+            .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
+                DtekStore.setQueue(this, groups[which])
+                dialog.dismiss()
+                dtekUpdatedView.text = "Завантаження черги ${groups[which]}..."
+                DtekFetcher.fetchAsync(this) {
+                    render()
+                    DtekWidgetProvider.updateAllWidgets(this)
+                }
+            }
+            .setNegativeButton("Скасувати", null)
+            .show()
     }
 
     private fun switchTab(target: Int, clickedBtn: View) {
@@ -195,11 +234,38 @@ class MainActivity : AppCompatActivity() {
         statusView.text = "${state.statusLabel}: ${state.statusValue}"
         timerView.text = "${state.timerLabel}: ${state.timerValue}"
 
+        // Render DTEK tab
         val dtek = DtekStore.load(this)
-        dtekTitleView.text = "⚡ ${dtek.summary}"
-        dtekTitleView.setTextColor(if (dtek.isOutageNow) Color.parseColor("#FF453A") else Color.parseColor("#FFD60A"))
-        dtekSubView.text = if (dtek.updatedAt.isNotEmpty()) "${dtek.details} · оновлено ${dtek.updatedAt}" else dtek.details
+        val queueLabel = if (dtek.queue.startsWith("100")) "ЦЕК ${dtek.queue.removePrefix("100")}" else "Черга ${dtek.queue}"
+        btnSelectQueue.text = "$queueLabel ▾"
+        dtekTitleView.text = "$queueLabel · ${dtek.summary.substringBefore(" · ")}"
+        dtekTitleView.setTextColor(if (dtek.isOutageNow) Color.parseColor("#FF453A") else Color.parseColor("#30D158"))
+        dtekUpdatedView.text = if (dtek.updatedAt.isNotEmpty()) "Оновлено о ${dtek.updatedAt}" else "Натисніть Оновити"
+        dtekCdLabelView.text = dtek.countdownLabel
+        dtekCdValueView.text = "⚡ ${dtek.countdownValue}"
 
+        dtekIntervalsContainer.removeAllViews()
+        val intervalLines = dtek.details.split("\n", ",").map { it.trim() }.filter { it.isNotEmpty() }
+        intervalLines.forEachIndexed { idx, line ->
+            val card = TextView(this).apply {
+                text = "•  $line"
+                textSize = 15f
+                typeface = loadManrope(700)
+                setTextColor(Color.WHITE)
+                setPadding(28, 20, 28, 20)
+                setBackgroundResource(R.drawable.card_bg)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = 10 }
+            }
+            card.alpha = 0f
+            card.translationY = 16f
+            card.animate().alpha(1f).translationY(0f).setStartDelay((idx * 40).toLong()).setDuration(200).start()
+            dtekIntervalsContainer.addView(card)
+        }
+
+        // Render Schedule tab
         dayButtons.forEachIndexed { i, btn ->
             val active = i == state.dayIndex
             btn.setBackgroundResource(if (active) R.drawable.widget_pill_active else 0)

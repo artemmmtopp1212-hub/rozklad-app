@@ -137,21 +137,44 @@
                     android:orientation="vertical"
                     android:padding="20dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="⚡ Графік світла"
-                        android:textColor="#FFFFFF"
-                        android:textSize="26sp"
-                        android:textStyle="bold" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="м. Кривий Ріг, просп. Героїв-підпільників, 6 · Черга 8.1"
-                        android:textColor="#8E8E93"
-                        android:textSize="13sp" />
+                        <TextView
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:background="@drawable/orange_badge_bg"
+                            android:gravity="center"
+                            android:text="⚡"
+                            android:textColor="#FFFFFF"
+                            android:textSize="18sp" />
+
+                        <TextView
+                            android:id="@+id/app_dtek_header"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:paddingStart="12dp"
+                            android:text="Світло"
+                            android:textColor="#FFFFFF"
+                            android:textSize="24sp"
+                            android:textStyle="bold" />
+
+                        <Button
+                            android:id="@+id/btn_select_queue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="36dp"
+                            android:background="@drawable/widget_pill_bg"
+                            android:paddingHorizontal="14dp"
+                            android:text="Черга 8.1 ▾"
+                            android:textAllCaps="false"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/card_dtek"
@@ -162,32 +185,92 @@
                         android:orientation="vertical"
                         android:padding="18dp">
 
-                        <TextView
-                            android:id="@+id/app_dtek_title"
-                            android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="⚡ Черга 8.1"
-                            android:textColor="#FFD60A"
-                            android:textSize="20sp"
-                            android:textStyle="bold" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/app_dtek_badge"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:background="@drawable/orange_badge_bg"
+                                android:gravity="center"
+                                android:text="📍"
+                                android:textColor="#FFFFFF"
+                                android:textSize="22sp" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical"
+                                android:paddingStart="14dp">
+
+                                <TextView
+                                    android:id="@+id/app_dtek_title"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Черга 8.1 · Світло є"
+                                    android:textColor="#FFFFFF"
+                                    android:textSize="18sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/app_dtek_updated"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="Оновлено щойно"
+                                    android:textColor="#8E8E93"
+                                    android:textSize="12sp" />
+                            </LinearLayout>
+                        </LinearLayout>
 
                         <TextView
-                            android:id="@+id/app_dtek_sub"
+                            android:id="@+id/app_dtek_cd_label"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:text="Натисни нижче, щоб оновити графік з ДТЕК"
-                            android:textColor="#AEAEB2"
+                            android:layout_marginTop="16dp"
+                            android:text="До відключення світла:"
+                            android:textColor="#8E8E93"
                             android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/app_dtek_cd_value"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="⚡ —"
+                            android:textColor="#FFFFFF"
+                            android:textSize="24sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp"
+                        android:layout_marginBottom="8dp"
+                        android:text="Графік на сьогодні"
+                        android:textColor="#8E8E93"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/app_dtek_intervals"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
 
                     <Button
                         android:id="@+id/btn_open_dtek"
                         android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:layout_marginTop="16dp"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="10dp"
                         android:background="@drawable/widget_pill_active"
-                        android:text="Оновити графік з сайту ДТЕК"
+                        android:text="Оновити графік зараз"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF"
                         android:textSize="14sp"
@@ -196,8 +279,8 @@
                     <Button
                         android:id="@+id/btn_pin_dtek_widget"
                         android:layout_width="match_parent"
-                        android:layout_height="46dp"
-                        android:layout_marginTop="10dp"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="8dp"
                         android:background="@drawable/card_bg"
                         android:text="Додати віджет ДТЕК на екран"
                         android:textAllCaps="false"

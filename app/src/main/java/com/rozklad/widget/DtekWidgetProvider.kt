@@ -35,6 +35,7 @@ class DtekWidgetProvider : AppWidgetProvider() {
                 ScheduleWidgetProvider.createWinterSnowBitmap(720, 260)
             )
 
+            views.setTextViewText(R.id.dtek_widget_queue, "⚡ ДТЕК · Черга ${dtek.queue}")
             val parts = dtek.summary.split(" · ")
             val mainStatus = parts.getOrNull(0)?.ifBlank { "Оновити" } ?: "Оновити"
             val untilText = parts.getOrNull(1) ?: ""

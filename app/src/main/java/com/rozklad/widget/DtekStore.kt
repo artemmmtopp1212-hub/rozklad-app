@@ -5,6 +5,8 @@ import android.content.Context
 data class DtekStatus(
     val queue: String,
     val summary: String,
+    val countdownLabel: String,
+    val countdownValue: String,
     val details: String,
     val isOutageNow: Boolean,
     val updatedAt: String
@@ -12,7 +14,11 @@ data class DtekStatus(
 
 object DtekStore {
     private const val PREFS = "dtek_prefs"
+    private const val KEY_QUEUE = "selected_queue"
+    private const val KEY_GROUPS = "available_groups"
     private const val KEY_SUMMARY = "summary"
+    private const val KEY_CD_LABEL = "cd_label"
+    private const val KEY_CD_VALUE = "cd_value"
     private const val KEY_DETAILS = "details"
     private const val KEY_OUTAGE = "is_outage"
     private const val KEY_UPDATED = "updated_at"
@@ -20,25 +26,86 @@ object DtekStore {
     const val CITY = "м. Кривий Ріг"
     const val STREET = "просп. Героїв-підпільників"
     const val HOUSE = "6"
-    const val QUEUE = "8.1"
+    const val DEFAULT_QUEUE = "8.1"
     const val DTEK_URL = "https://www.dtek-dnem.com.ua/ua/shutdowns"
 
-    fun save(context: Context, summary: String, details: String, isOutageNow: Boolean, updatedAt: String) {
+    val defaultGroups = listOf(
+        "1.1", "1.2", "2.1", "2.2", "3.1", "3.2", "4.1", "4.2",
+        "5.1", "5.2", "6.1", "6.2", "7.1", "8.1", "9.1", "10.1",
+        "11.1", "12.1", "13.1", "14.1", "15.1", "16.1", "17.1", "18.1"
+    )
+
+    fun getQueue(context: Context): String {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_QUEUE, DEFAULT_QUEUE) ?: DEFAULT_QUEUE
+    }
+
+    fun setQueue(context: Context, queue: String) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_QUEUE, queue)
+            .apply()
+    }
+
+    fun saveGroups(context: Context, groups: List<String>) {
+        if (groups.isEmpty()) return
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_GROUPS, groups.joinToString(","))
+            .apply()
+    }
+
+    fun getGroups(context: Context): List<String> {
+        val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_GROUPS, null)
+        return if (!raw.isNullOrBlank()) {
+            raw.split(",").filter { it.isNotBlank() }
+        } else {
+            defaultGroups
+        }
+    }
+
+    fun save(
+        context: Context,
+        summary: String,
+        countdownLabel: String,
+        countdownValue: String,
+        details: String,
+        isOutageNow: Boolean,
+        updatedAt: String
+    ) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .putString(KEY_SUMMARY, summary)
+            .putString(KEY_CD_LABEL, countdownLabel)
+            .putString(KEY_CD_VALUE, countdownValue)
             .putString(KEY_DETAILS, details)
             .putBoolean(KEY_OUTAGE, isOutageNow)
             .putString(KEY_UPDATED, updatedAt)
             .apply()
     }
 
+    fun save(context: Context, summary: String, details: String, isOutageNow: Boolean, updatedAt: String) {
+        save(
+            context = context,
+            summary = summary,
+            countdownLabel = if (isOutageNow) "До увімкнення світла:" else "До відключення світла:",
+            countdownValue = summary.substringAfter("· ", "—"),
+            details = details,
+            isOutageNow = isOutageNow,
+            updatedAt = updatedAt
+        )
+    }
+
     fun load(context: Context): DtekStatus {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val q = getQueue(context)
         return DtekStatus(
-            queue = QUEUE,
-            summary = p.getString(KEY_SUMMARY, "Черга 8.1 · Натисни для оновлення") ?: "Черга 8.1",
-            details = p.getString(KEY_DETAILS, "$CITY, $STREET, $HOUSE") ?: "$CITY, $STREET, $HOUSE",
+            queue = q,
+            summary = p.getString(KEY_SUMMARY, "Черга $q · Оновіть") ?: "Черга $q",
+            countdownLabel = p.getString(KEY_CD_LABEL, "До відключення світла:") ?: "До відключення світла:",
+            countdownValue = p.getString(KEY_CD_VALUE, "—") ?: "—",
+            details = p.getString(KEY_DETAILS, "Натисніть Оновити") ?: "Натисніть Оновити",
             isOutageNow = p.getBoolean(KEY_OUTAGE, false),
             updatedAt = p.getString(KEY_UPDATED, "") ?: ""
         )

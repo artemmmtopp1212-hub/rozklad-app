@@ -25,6 +25,7 @@
             android:paddingBottom="6dp">
 
             <TextView
+                android:id="@+id/dtek_widget_queue"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
