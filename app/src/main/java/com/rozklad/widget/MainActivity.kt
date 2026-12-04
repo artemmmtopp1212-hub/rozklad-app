@@ -1,9 +1,11 @@
 package com.rozklad.widget
 
+import android.Manifest
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -25,6 +27,7 @@ class MainActivity : AppCompatActivity() {
 
     private var selectedDay = ScheduleData.defaultTodayIndex()
     private var showAllDays = false
+    private var dtekShowTomorrow = false
     private var currentTab = 0 // 0 = schedule, 1 = dtek, 2 = settings
     private val handler = Handler(Looper.getMainLooper())
     private val ticker = object : Runnable {
@@ -56,6 +59,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var daysBar: LinearLayout
 
     private lateinit var btnSelectQueue: Button
+    private lateinit var btnDtekToday: Button
+    private lateinit var btnDtekTomorrow: Button
     private lateinit var dtekTitleView: TextView
     private lateinit var dtekUpdatedView: TextView
     private lateinit var dtekCdLabelView: TextView
@@ -64,6 +69,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var themesContainer: LinearLayout
     private lateinit var btnToggleSnow: Button
+    private lateinit var btnToggleNotif: Button
     private lateinit var btnSettingsQueue: Button
 
     private lateinit var lessonsContainer: LinearLayout
@@ -91,6 +97,8 @@ class MainActivity : AppCompatActivity() {
         daysBar = findViewById(R.id.app_days_bar)
 
         btnSelectQueue = findViewById(R.id.btn_select_queue)
+        btnDtekToday = findViewById(R.id.btn_dtek_today)
+        btnDtekTomorrow = findViewById(R.id.btn_dtek_tomorrow)
         dtekTitleView = findViewById(R.id.app_dtek_title)
         dtekUpdatedView = findViewById(R.id.app_dtek_updated)
         dtekCdLabelView = findViewById(R.id.app_dtek_cd_label)
@@ -99,6 +107,7 @@ class MainActivity : AppCompatActivity() {
 
         themesContainer = findViewById(R.id.settings_themes_container)
         btnToggleSnow = findViewById(R.id.btn_toggle_snow)
+        btnToggleNotif = findViewById(R.id.btn_toggle_notif)
         btnSettingsQueue = findViewById(R.id.btn_settings_queue)
         lessonsContainer = findViewById(R.id.app_lessons)
 
@@ -108,9 +117,12 @@ class MainActivity : AppCompatActivity() {
         navSettings.typeface = boldFont
         btnViewMode.typeface = boldFont
         btnSelectQueue.typeface = boldFont
+        btnDtekToday.typeface = boldFont
+        btnDtekTomorrow.typeface = boldFont
         dtekTitleView.typeface = boldFont
         dtekCdValueView.typeface = boldFont
         btnToggleSnow.typeface = boldFont
+        btnToggleNotif.typeface = boldFont
         btnSettingsQueue.typeface = boldFont
         findViewById<TextView>(R.id.app_sched_title).typeface = boldFont
         findViewById<TextView>(R.id.app_dtek_header).typeface = boldFont
@@ -143,6 +155,38 @@ class MainActivity : AppCompatActivity() {
             ThemeStore.setSnowEnabled(this, next)
             applyTheme()
         }
+
+        btnToggleNotif.setOnClickListener {
+            bounceView(btnToggleNotif)
+            val next = !ThemeStore.isNotificationsEnabled(this)
+            ThemeStore.setNotificationsEnabled(this, next)
+            if (next && Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) {
+                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
+            }
+            NotificationScheduler.rescheduleAll(this)
+            applyTheme()
+        }
+
+        btnDtekToday.setOnClickListener {
+            bounceView(btnDtekToday)
+            dtekShowTomorrow = false
+            render()
+        }
+
+        btnDtekTomorrow.setOnClickListener {
+            bounceView(btnDtekTomorrow)
+            dtekShowTomorrow = true
+            render()
+        }
+
+        if (ThemeStore.isNotificationsEnabled(this) && Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
+        }
+        NotificationScheduler.rescheduleAll(this)
 
         findViewById<Button>(R.id.btn_open_dtek).setOnClickListener { btn ->
             bounceView(btn)
@@ -217,6 +261,8 @@ class MainActivity : AppCompatActivity() {
         window.navigationBarColor = theme.bgColor
         snowView.visibility = if (snowOn) View.VISIBLE else View.GONE
         btnToggleSnow.text = if (snowOn) "✦ Сніг у додатку: Увімкнено" else "✦ Сніг у додатку: Вимкнено"
+        val notifOn = ThemeStore.isNotificationsEnabled(this)
+        btnToggleNotif.text = if (notifOn) "◷ Сповіщення (уроки і світло): Увімкнено" else "◷ Сповіщення (уроки і світло): Вимкнено"
 
         val badgeDrawable = GradientDrawable().apply {
             setColor(theme.badgeBg)
@@ -371,12 +417,18 @@ class MainActivity : AppCompatActivity() {
             if (dtek.updatedAt.isNotEmpty()) "◷  Графік оновлено о ${dtek.updatedAt}" else "◷  Графік оновлено"
 
         dtekIntervalsContainer.removeAllViews()
+        btnDtekToday.setBackgroundResource(if (!dtekShowTomorrow) R.drawable.widget_pill_active else 0)
+        btnDtekToday.setTextColor(if (!dtekShowTomorrow) Color.WHITE else Color.parseColor("#8E8E93"))
+        btnDtekTomorrow.setBackgroundResource(if (dtekShowTomorrow) R.drawable.widget_pill_active else 0)
+        btnDtekTomorrow.setTextColor(if (dtekShowTomorrow) Color.WHITE else Color.parseColor("#8E8E93"))
+
         val nowTime = java.time.LocalTime.now()
         val nowMin = nowTime.hour * 60 + nowTime.minute
+        val activeTimeline = if (dtekShowTomorrow) dtek.tomorrowTimeline else dtek.timeline
 
-        if (dtek.timeline.isNotEmpty()) {
-            dtek.timeline.forEachIndexed { idx, seg ->
-                val isCurrent = nowMin in seg.startMin until seg.endMin
+        if (activeTimeline.isNotEmpty()) {
+            activeTimeline.forEachIndexed { idx, seg ->
+                val isCurrent = !dtekShowTomorrow && (nowMin in seg.startMin until seg.endMin)
                 val row = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
@@ -423,17 +475,19 @@ class MainActivity : AppCompatActivity() {
                 dtekIntervalsContainer.addView(row)
             }
         } else {
-            val intervalLines = dtek.details.split("\n", ",").map { it.trim() }.filter { it.isNotEmpty() }
-            intervalLines.forEach { line ->
-                val tv = TextView(this).apply {
-                    text = "✕  $line"
-                    textSize = 14f
-                    typeface = loadManrope(600)
-                    setTextColor(Color.parseColor("#8E8E93"))
-                    setPadding(44, 16, 44, 16)
-                }
-                dtekIntervalsContainer.addView(tv)
+            val emptyMsg = if (dtekShowTomorrow) {
+                "Графік на завтра ще не опублікований"
+            } else {
+                dtek.details
             }
+            val tv = TextView(this).apply {
+                text = emptyMsg
+                textSize = 14f
+                typeface = loadManrope(600)
+                setTextColor(Color.parseColor("#8E8E93"))
+                setPadding(44, 16, 44, 16)
+            }
+            dtekIntervalsContainer.addView(tv)
         }
 
         // Render Schedule tab

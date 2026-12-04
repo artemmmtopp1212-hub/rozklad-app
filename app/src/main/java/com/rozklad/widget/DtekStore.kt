@@ -20,6 +20,7 @@ data class DtekStatus(
     val countdownValue: String,
     val details: String,
     val timeline: List<TimelineSegment>,
+    val tomorrowTimeline: List<TimelineSegment>,
     val isOutageNow: Boolean,
     val updatedAt: String
 )
@@ -33,6 +34,7 @@ object DtekStore {
     private const val KEY_CD_VALUE = "cd_value"
     private const val KEY_DETAILS = "details"
     private const val KEY_TIMELINE = "timeline_json"
+    private const val KEY_TOMORROW_TIMELINE = "tomorrow_timeline_json"
     private const val KEY_OUTAGE = "is_outage"
     private const val KEY_UPDATED = "updated_at"
 
@@ -85,11 +87,26 @@ object DtekStore {
         countdownValue: String,
         details: String,
         timeline: List<TimelineSegment>,
+        tomorrowTimeline: List<TimelineSegment>,
         isOutageNow: Boolean,
         updatedAt: String
     ) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_SUMMARY, summary)
+            .putString(KEY_CD_LABEL, countdownLabel)
+            .putString(KEY_CD_VALUE, countdownValue)
+            .putString(KEY_DETAILS, details)
+            .putString(KEY_TIMELINE, encodeTimeline(timeline))
+            .putString(KEY_TOMORROW_TIMELINE, encodeTimeline(tomorrowTimeline))
+            .putBoolean(KEY_OUTAGE, isOutageNow)
+            .putString(KEY_UPDATED, updatedAt)
+            .apply()
+    }
+
+    private fun encodeTimeline(list: List<TimelineSegment>): String {
         val arr = JSONArray()
-        timeline.forEach { seg ->
+        list.forEach { seg ->
             arr.put(JSONObject().apply {
                 put("s", seg.startText)
                 put("e", seg.endText)
@@ -99,42 +116,17 @@ object DtekStore {
                 put("em", seg.endMin)
             })
         }
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_SUMMARY, summary)
-            .putString(KEY_CD_LABEL, countdownLabel)
-            .putString(KEY_CD_VALUE, countdownValue)
-            .putString(KEY_DETAILS, details)
-            .putString(KEY_TIMELINE, arr.toString())
-            .putBoolean(KEY_OUTAGE, isOutageNow)
-            .putString(KEY_UPDATED, updatedAt)
-            .apply()
+        return arr.toString()
     }
 
-    fun save(context: Context, summary: String, details: String, isOutageNow: Boolean, updatedAt: String) {
-        save(
-            context = context,
-            summary = summary,
-            countdownLabel = if (isOutageNow) "До увімкнення світла:" else "До відключення світла:",
-            countdownValue = summary.substringAfter("· ", "—"),
-            details = details,
-            timeline = emptyList(),
-            isOutageNow = isOutageNow,
-            updatedAt = updatedAt
-        )
-    }
-
-    fun load(context: Context): DtekStatus {
-        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val q = getQueue(context)
-        val timelineRaw = p.getString(KEY_TIMELINE, null)
-        val timeline = mutableListOf<TimelineSegment>()
-        if (!timelineRaw.isNullOrBlank()) {
+    private fun decodeTimeline(raw: String?): List<TimelineSegment> {
+        val list = mutableListOf<TimelineSegment>()
+        if (!raw.isNullOrBlank()) {
             try {
-                val arr = JSONArray(timelineRaw)
+                val arr = JSONArray(raw)
                 for (i in 0 until arr.length()) {
                     val o = arr.getJSONObject(i)
-                    timeline.add(
+                    list.add(
                         TimelineSegment(
                             startText = o.optString("s"),
                             endText = o.optString("e"),
@@ -147,13 +139,34 @@ object DtekStore {
                 }
             } catch (_: Exception) {}
         }
+        return list
+    }
+
+    fun save(context: Context, summary: String, details: String, isOutageNow: Boolean, updatedAt: String) {
+        save(
+            context = context,
+            summary = summary,
+            countdownLabel = if (isOutageNow) "До увімкнення світла:" else "До відключення світла:",
+            countdownValue = summary.substringAfter("· ", "—"),
+            details = details,
+            timeline = emptyList(),
+            tomorrowTimeline = emptyList(),
+            isOutageNow = isOutageNow,
+            updatedAt = updatedAt
+        )
+    }
+
+    fun load(context: Context): DtekStatus {
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val q = getQueue(context)
         return DtekStatus(
             queue = q,
             summary = p.getString(KEY_SUMMARY, "Черга $q · Оновіть") ?: "Черга $q",
             countdownLabel = p.getString(KEY_CD_LABEL, "До відключення світла:") ?: "До відключення світла:",
             countdownValue = p.getString(KEY_CD_VALUE, "—") ?: "—",
             details = p.getString(KEY_DETAILS, "Натисніть Оновити") ?: "Натисніть Оновити",
-            timeline = timeline,
+            timeline = decodeTimeline(p.getString(KEY_TIMELINE, null)),
+            tomorrowTimeline = decodeTimeline(p.getString(KEY_TOMORROW_TIMELINE, null)),
             isOutageNow = p.getBoolean(KEY_OUTAGE, false),
             updatedAt = p.getString(KEY_UPDATED, "") ?: ""
         )

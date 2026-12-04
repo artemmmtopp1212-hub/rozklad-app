@@ -85,6 +85,7 @@ object ThemeStore {
     private const val PREFS = "rozklad_theme_prefs"
     private const val KEY_THEME = "theme_id"
     private const val KEY_SNOW = "snow_enabled"
+    private const val KEY_NOTIF = "notif_enabled"
 
     fun getTheme(context: Context): AppTheme {
         val id = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_THEME, "black")
@@ -106,6 +107,17 @@ object ThemeStore {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .putBoolean(KEY_SNOW, enabled)
+            .apply()
+    }
+
+    fun isNotificationsEnabled(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_NOTIF, true)
+    }
+
+    fun setNotificationsEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_NOTIF, enabled)
             .apply()
     }
 }

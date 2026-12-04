@@ -56,68 +56,52 @@ object DtekFetcher {
             val intervalsArr = queueObj.optJSONArray("intervals") ?: return null
 
             val todayStr = LocalDate.now().toString()
+            val tomorrowStr = LocalDate.now().plusDays(1).toString()
             val nowTime = LocalTime.now()
 
             data class Slot(val startMin: Int, val endMin: Int, val start: LocalTime, val end: LocalTime)
 
             val todaySlots = mutableListOf<Slot>()
+            val tomorrowSlots = mutableListOf<Slot>()
             for (i in 0 until intervalsArr.length()) {
                 val obj = intervalsArr.getJSONObject(i)
                 val origin = obj.optString("origin")
                 val startRaw = obj.optString("start")
                 val endRaw = obj.optString("end")
                 val kind = obj.optString("kind")
-                if (origin == "fact" && startRaw.startsWith(todayStr) && (kind == "off" || kind == "possible")) {
+                if (origin == "fact" && (kind == "off" || kind == "possible")) {
                     val s = OffsetDateTime.parse(startRaw).toLocalTime()
                     val e = OffsetDateTime.parse(endRaw).toLocalTime()
                     val sm = s.hour * 60 + s.minute
                     val em = if (e.hour == 0 && e.minute == 0 && sm > 0) 1440 else e.hour * 60 + e.minute
-                    if (em > sm) todaySlots.add(Slot(sm, em, s, e))
+                    if (em > sm) {
+                        if (startRaw.startsWith(todayStr)) todaySlots.add(Slot(sm, em, s, e))
+                        else if (startRaw.startsWith(tomorrowStr)) tomorrowSlots.add(Slot(sm, em, s, e))
+                    }
                 }
             }
 
             todaySlots.sortBy { it.startMin }
+            tomorrowSlots.sortBy { it.startMin }
 
-            // Build full 24h alternating ON/OFF timeline
-            val timeline = mutableListOf<TimelineSegment>()
-            var cursor = 0
-            for (slot in todaySlots) {
-                if (slot.startMin > cursor) {
-                    timeline.add(
-                        TimelineSegment(
-                            startText = minToStr(cursor),
-                            endText = minToStr(slot.startMin),
-                            durationText = formatMins((slot.startMin - cursor).toLong()),
-                            isOn = true,
-                            startMin = cursor,
-                            endMin = slot.startMin
-                        )
-                    )
+            fun buildTimeline(slots: List<Slot>): List<TimelineSegment> {
+                val list = mutableListOf<TimelineSegment>()
+                var cursor = 0
+                for (slot in slots) {
+                    if (slot.startMin > cursor) {
+                        list.add(TimelineSegment(minToStr(cursor), minToStr(slot.startMin), formatMins((slot.startMin - cursor).toLong()), true, cursor, slot.startMin))
+                    }
+                    list.add(TimelineSegment(minToStr(slot.startMin), minToStr(slot.endMin), formatMins((slot.endMin - slot.startMin).toLong()), false, slot.startMin, slot.endMin))
+                    cursor = maxOf(cursor, slot.endMin)
                 }
-                timeline.add(
-                    TimelineSegment(
-                        startText = minToStr(slot.startMin),
-                        endText = minToStr(slot.endMin),
-                        durationText = formatMins((slot.endMin - slot.startMin).toLong()),
-                        isOn = false,
-                        startMin = slot.startMin,
-                        endMin = slot.endMin
-                    )
-                )
-                cursor = maxOf(cursor, slot.endMin)
+                if (cursor < 1440) {
+                    list.add(TimelineSegment(minToStr(cursor), "00:00", formatMins((1440 - cursor).toLong()), true, cursor, 1440))
+                }
+                return list
             }
-            if (cursor < 1440) {
-                timeline.add(
-                    TimelineSegment(
-                        startText = minToStr(cursor),
-                        endText = "00:00",
-                        durationText = formatMins((1440 - cursor).toLong()),
-                        isOn = true,
-                        startMin = cursor,
-                        endMin = 1440
-                    )
-                )
-            }
+
+            val timeline = buildTimeline(todaySlots)
+            val tomorrowTimeline = if (tomorrowSlots.isNotEmpty()) buildTimeline(tomorrowSlots) else emptyList()
 
             val currentOff = todaySlots.firstOrNull { !nowTime.isBefore(it.start) && (it.endMin == 1440 || nowTime.isBefore(it.end)) }
             val nextOff = todaySlots.firstOrNull { it.start.isAfter(nowTime) }
@@ -151,7 +135,8 @@ object DtekFetcher {
             }
 
             val updatedAt = LocalTime.now().format(hmFmt)
-            DtekStore.save(context, summary, cdLabel, cdValue, details, timeline, isOutageNow, updatedAt)
+            DtekStore.save(context, summary, cdLabel, cdValue, details, timeline, tomorrowTimeline, isOutageNow, updatedAt)
+            NotificationScheduler.rescheduleAll(context)
             DtekStore.load(context)
         } catch (_: Exception) {
             null
