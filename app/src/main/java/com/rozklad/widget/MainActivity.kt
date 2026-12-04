@@ -19,6 +19,7 @@ import android.view.animation.OvershootInterpolator
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -55,6 +56,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var dateView: TextView
     private lateinit var statusView: TextView
     private lateinit var timerView: TextView
+    private lateinit var schedProgress: ProgressBar
     private lateinit var btnViewMode: Button
     private lateinit var daysBar: LinearLayout
 
@@ -65,6 +67,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var dtekUpdatedView: TextView
     private lateinit var dtekCdLabelView: TextView
     private lateinit var dtekCdValueView: TextView
+    private lateinit var dtekProgress: ProgressBar
     private lateinit var dtekIntervalsContainer: LinearLayout
 
     private lateinit var themesContainer: LinearLayout
@@ -93,6 +96,7 @@ class MainActivity : AppCompatActivity() {
         dateView = findViewById(R.id.app_date)
         statusView = findViewById(R.id.app_status)
         timerView = findViewById(R.id.app_timer)
+        schedProgress = findViewById(R.id.sched_progress)
         btnViewMode = findViewById(R.id.btn_view_mode)
         daysBar = findViewById(R.id.app_days_bar)
 
@@ -103,6 +107,7 @@ class MainActivity : AppCompatActivity() {
         dtekUpdatedView = findViewById(R.id.app_dtek_updated)
         dtekCdLabelView = findViewById(R.id.app_dtek_cd_label)
         dtekCdValueView = findViewById(R.id.app_dtek_cd_value)
+        dtekProgress = findViewById(R.id.dtek_progress)
         dtekIntervalsContainer = findViewById(R.id.app_dtek_intervals)
 
         themesContainer = findViewById(R.id.settings_themes_container)
@@ -403,6 +408,22 @@ class MainActivity : AppCompatActivity() {
         statusView.text = "${state.statusLabel}: ${state.statusValue}"
         timerView.text = "${state.timerLabel}: ${state.timerValue}"
 
+        val nowTime = java.time.LocalTime.now()
+        val nowMin = nowTime.hour * 60 + nowTime.minute
+
+        val activeBell = ScheduleData.bells.getOrNull(state.activeLessonIndex)
+        val schedPct = if (state.mode == LessonMode.CURRENT && activeBell != null) {
+            val total = (activeBell.endMinutes - activeBell.startMinutes).coerceAtLeast(1)
+            val passed = (nowMin - activeBell.startMinutes).coerceIn(0, total)
+            (passed * 100) / total
+        } else if (state.mode == LessonMode.DONE) {
+            100
+        } else {
+            0
+        }
+        ObjectAnimator.ofInt(schedProgress, "progress", schedProgress.progress, schedPct)
+            .setDuration(450).start()
+
         // Render DTEK tab & settings queue label
         val dtek = DtekStore.load(this)
         val queueLabel = if (dtek.queue.startsWith("100")) "ЦЕК ${dtek.queue.removePrefix("100")}" else "Черга ${dtek.queue}"
@@ -422,9 +443,16 @@ class MainActivity : AppCompatActivity() {
         btnDtekTomorrow.setBackgroundResource(if (dtekShowTomorrow) R.drawable.widget_pill_active else 0)
         btnDtekTomorrow.setTextColor(if (dtekShowTomorrow) Color.WHITE else Color.parseColor("#8E8E93"))
 
-        val nowTime = java.time.LocalTime.now()
-        val nowMin = nowTime.hour * 60 + nowTime.minute
         val activeTimeline = if (dtekShowTomorrow) dtek.tomorrowTimeline else dtek.timeline
+
+        val curSeg = dtek.timeline.firstOrNull { nowMin in it.startMin until it.endMin }
+        val dtekPct = if (curSeg != null) {
+            val total = (curSeg.endMin - curSeg.startMin).coerceAtLeast(1)
+            val passed = (nowMin - curSeg.startMin).coerceIn(0, total)
+            (passed * 100) / total
+        } else 0
+        ObjectAnimator.ofInt(dtekProgress, "progress", dtekProgress.progress, dtekPct)
+            .setDuration(450).start()
 
         if (activeTimeline.isNotEmpty()) {
             activeTimeline.forEachIndexed { idx, seg ->

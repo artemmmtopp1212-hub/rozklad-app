@@ -107,6 +107,16 @@
                             android:textColor="#30D158"
                             android:textSize="14sp"
                             android:textStyle="bold" />
+
+                        <ProgressBar
+                            android:id="@+id/sched_progress"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="6dp"
+                            android:layout_marginTop="10dp"
+                            android:max="100"
+                            android:progress="0"
+                            android:progressDrawable="@drawable/progress_bar_green" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -272,6 +282,16 @@
                             android:textColor="#FFFFFF"
                             android:textSize="20sp"
                             android:textStyle="bold" />
+
+                        <ProgressBar
+                            android:id="@+id/dtek_progress"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="6dp"
+                            android:layout_marginTop="12dp"
+                            android:max="100"
+                            android:progress="0"
+                            android:progressDrawable="@drawable/progress_bar_amber" />
                     </LinearLayout>
 
                     <LinearLayout
