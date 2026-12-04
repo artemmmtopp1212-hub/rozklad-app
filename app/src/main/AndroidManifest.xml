@@ -29,6 +29,10 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".DtekActivity"
+            android:exported="false" />
+
         <receiver
             android:name=".ScheduleWidgetProvider"
             android:exported="true">

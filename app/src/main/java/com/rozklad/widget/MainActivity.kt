@@ -1,7 +1,10 @@
 package com.rozklad.widget
 
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Build
@@ -9,6 +12,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
+import android.view.animation.OvershootInterpolator
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -28,6 +32,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var dateView: TextView
     private lateinit var statusView: TextView
     private lateinit var timerView: TextView
+    private lateinit var dtekTitleView: TextView
+    private lateinit var dtekSubView: TextView
     private lateinit var lessonsContainer: LinearLayout
     private lateinit var dayButtons: List<Button>
 
@@ -38,7 +44,13 @@ class MainActivity : AppCompatActivity() {
         dateView = findViewById(R.id.app_date)
         statusView = findViewById(R.id.app_status)
         timerView = findViewById(R.id.app_timer)
+        dtekTitleView = findViewById(R.id.app_dtek_title)
+        dtekSubView = findViewById(R.id.app_dtek_sub)
         lessonsContainer = findViewById(R.id.app_lessons)
+
+        findViewById<LinearLayout>(R.id.card_dtek).setOnClickListener {
+            startActivity(Intent(this, DtekActivity::class.java))
+        }
 
         dayButtons = listOf(
             findViewById(R.id.app_btn_mon),
@@ -49,7 +61,15 @@ class MainActivity : AppCompatActivity() {
         )
 
         dayButtons.forEachIndexed { idx, btn ->
+            btn.typeface = loadManrope(800)
             btn.setOnClickListener {
+                btn.animate()
+                    .scaleX(0.92f).scaleY(0.92f)
+                    .setDuration(80)
+                    .withEndAction {
+                        btn.animate().scaleX(1f).scaleY(1f).setDuration(180)
+                            .setInterpolator(OvershootInterpolator()).start()
+                    }.start()
                 selectedDay = idx
                 render()
             }
@@ -91,6 +111,11 @@ class MainActivity : AppCompatActivity() {
         statusView.text = "${state.statusLabel}: ${state.statusValue}"
         timerView.text = "${state.timerLabel}: ${state.timerValue}"
 
+        val dtek = DtekStore.load(this)
+        dtekTitleView.text = "⚡ ${dtek.summary}"
+        dtekTitleView.setTextColor(if (dtek.isOutageNow) Color.parseColor("#FF453A") else Color.parseColor("#FFD60A"))
+        dtekSubView.text = if (dtek.updatedAt.isNotEmpty()) "${dtek.details} · оновлено ${dtek.updatedAt}" else dtek.details
+
         dayButtons.forEachIndexed { i, btn ->
             val active = i == state.dayIndex
             btn.setBackgroundResource(if (active) R.drawable.widget_pill_active else 0)
@@ -131,6 +156,24 @@ class MainActivity : AppCompatActivity() {
 
             row.addView(timeTv)
             row.addView(subjTv)
+            row.alpha = 0f
+            row.translationY = 26f
+            row.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setStartDelay((i * 45).toLong())
+                .setDuration(260)
+                .start()
+
+            if (isActive) {
+                ObjectAnimator.ofFloat(row, "alpha", 1f, 0.72f, 1f).apply {
+                    duration = 2200
+                    repeatCount = ValueAnimator.INFINITE
+                    startDelay = 300
+                    start()
+                }
+            }
+
             lessonsContainer.addView(row)
         }
     }

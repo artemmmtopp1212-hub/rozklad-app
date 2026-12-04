@@ -11,8 +11,18 @@ android {
         applicationId = "com.rozklad.widget"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
+    }
+
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("rozklad.p12")
+            storeType = "PKCS12"
+            storePassword = "rozklad123"
+            keyAlias = "rozklad"
+            keyPassword = "rozklad123"
+        }
     }
 
     buildFeatures {
@@ -20,6 +30,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("debug")
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(

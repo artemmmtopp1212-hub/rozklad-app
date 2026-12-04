@@ -305,19 +305,37 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                 color = Color.rgb(48, 209, 88)
             }
 
-            canvas.drawText(state.statusLabel, 610f, 178f, labelPaint)
+            val dtek = DtekStore.load(context)
+
+            canvas.drawText(state.statusLabel, 610f, 162f, labelPaint)
             val statusText = TextUtils.ellipsize(
                 state.statusValue,
                 statusValPaint,
                 318f,
                 TextUtils.TruncateAt.END
             ).toString()
-            canvas.drawText(statusText, 610f, 222f, statusValPaint)
-            canvas.drawText(state.statusSub, 610f, 254f, labelPaint)
+            canvas.drawText(statusText, 610f, 204f, statusValPaint)
+            canvas.drawText(state.statusSub, 610f, 234f, labelPaint)
 
-            canvas.drawText(state.timerLabel, 610f, 318f, labelPaint)
-            canvas.drawText(state.timerValue, 610f, 368f, timerValPaint)
-            canvas.drawText(state.timerSub, 610f, 402f, labelPaint)
+            canvas.drawText(state.timerLabel, 610f, 286f, labelPaint)
+            canvas.drawText(state.timerValue, 610f, 334f, timerValPaint)
+            canvas.drawText(state.timerSub, 610f, 366f, labelPaint)
+
+            // DTEK block
+            val dtekTitlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                typeface = fontExtraBold
+                textSize = 20f
+                color = if (dtek.isOutageNow) Color.rgb(255, 69, 58) else Color.rgb(255, 214, 10)
+            }
+            val dtekSubPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                typeface = fontBold
+                textSize = 18f
+                color = Color.rgb(174, 174, 178)
+            }
+            val dtekSummary = TextUtils.ellipsize("⚡ ${dtek.summary}", dtekTitlePaint, 318f, TextUtils.TruncateAt.END).toString()
+            val dtekDetails = TextUtils.ellipsize(dtek.details, dtekSubPaint, 318f, TextUtils.TruncateAt.END).toString()
+            canvas.drawText(dtekSummary, 610f, 412f, dtekTitlePaint)
+            canvas.drawText(dtekDetails, 610f, 438f, dtekSubPaint)
 
             canvas.restore()
 
