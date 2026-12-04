@@ -48,9 +48,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tabDtek: ScrollView
     private lateinit var tabSettings: ScrollView
 
-    private lateinit var navSchedule: Button
-    private lateinit var navDtek: Button
-    private lateinit var navSettings: Button
+    private lateinit var navSchedule: TextView
+    private lateinit var navDtek: TextView
+    private lateinit var navSettings: TextView
 
     private lateinit var dateView: TextView
     private lateinit var statusView: TextView
@@ -262,7 +262,7 @@ class MainActivity : AppCompatActivity() {
         snowView.visibility = if (snowOn) View.VISIBLE else View.GONE
         btnToggleSnow.text = if (snowOn) "✦ Сніг у додатку: Увімкнено" else "✦ Сніг у додатку: Вимкнено"
         val notifOn = ThemeStore.isNotificationsEnabled(this)
-        btnToggleNotif.text = if (notifOn) "◷ Сповіщення (уроки і світло): Увімкнено" else "◷ Сповіщення (уроки і світло): Вимкнено"
+        btnToggleNotif.text = if (notifOn) "◷ Сповіщення: Увімкнено" else "◷ Сповіщення: Вимкнено"
 
         val badgeDrawable = GradientDrawable().apply {
             setColor(theme.badgeBg)
