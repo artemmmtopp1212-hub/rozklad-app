@@ -115,7 +115,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.app_sched_title).typeface = boldFont
         findViewById<TextView>(R.id.app_dtek_header).typeface = boldFont
         findViewById<TextView>(R.id.app_settings_title).typeface = boldFont
-        findViewById<TextView>(R.id.app_version_label).text = "rozklad and grafik · v${BuildConfig.VERSION_NAME}"
+        findViewById<TextView>(R.id.app_version_label).text = "Швидкий Доступ · v${BuildConfig.VERSION_NAME}"
 
         navSchedule.setOnClickListener { switchTab(0, navSchedule) }
         navDtek.setOnClickListener { switchTab(1, navDtek) }

@@ -34,8 +34,11 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
 
+      - name: Rename APK to randg.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/randg.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Rozklad-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: randg-apk
+          path: app/build/outputs/apk/debug/randg.apk
