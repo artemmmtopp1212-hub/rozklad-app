@@ -74,7 +74,7 @@ object DtekFetcher {
             }
 
             val details = if (todaySlots.isNotEmpty()) {
-                todaySlots.joinToString(", ") { "${it.start.format(hmFmt)}–${it.end.format(hmFmt)}" }
+                todaySlots.joinToString("\n") { "${it.start.format(hmFmt)} – ${it.end.format(hmFmt)}" }
             } else {
                 "Сьогодні без відключень"
             }

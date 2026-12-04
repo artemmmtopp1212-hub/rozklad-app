@@ -7,11 +7,16 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.view.View
 import android.widget.RemoteViews
 
 class DtekWidgetProvider : AppWidgetProvider() {
 
     companion object {
+        private val slotIds = intArrayOf(
+            R.id.dtek_slot_0, R.id.dtek_slot_1, R.id.dtek_slot_2, R.id.dtek_slot_3, R.id.dtek_slot_4
+        )
+
         fun updateAllWidgets(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val component = ComponentName(context, DtekWidgetProvider::class.java)
@@ -27,23 +32,47 @@ class DtekWidgetProvider : AppWidgetProvider() {
 
             views.setImageViewBitmap(
                 R.id.dtek_snow_bg,
-                ScheduleWidgetProvider.createWinterSnowBitmap(720, 200)
+                ScheduleWidgetProvider.createWinterSnowBitmap(720, 260)
             )
 
-            val shortStatus = dtek.summary
-                .removePrefix("Черга 8.1 · ")
-                .ifBlank { "Оновити" }
+            val parts = dtek.summary.split(" · ")
+            val mainStatus = parts.getOrNull(0)?.ifBlank { "Оновити" } ?: "Оновити"
+            val untilText = parts.getOrNull(1) ?: ""
 
-            views.setTextViewText(R.id.dtek_widget_status, shortStatus)
+            views.setTextViewText(R.id.dtek_widget_status, mainStatus)
             views.setTextColor(
                 R.id.dtek_widget_status,
                 if (dtek.isOutageNow) Color.parseColor("#FF453A") else Color.parseColor("#30D158")
             )
-            views.setTextViewText(R.id.dtek_widget_details, dtek.details)
+            views.setTextViewText(R.id.dtek_widget_until, untilText)
             views.setTextViewText(
                 R.id.dtek_widget_time,
                 if (dtek.updatedAt.isNotEmpty()) "Оновлено ${dtek.updatedAt}" else "Оновлюється..."
             )
+
+            val lines = dtek.details
+                .split("\n", ",")
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+
+            for (i in slotIds.indices) {
+                val line = lines.getOrNull(i)
+                if (line != null) {
+                    views.setViewVisibility(slotIds[i], View.VISIBLE)
+                    views.setTextViewText(slotIds[i], "• $line")
+                    views.setInt(
+                        slotIds[i],
+                        "setBackgroundResource",
+                        if (untilText.contains(line.substringBefore(" –")) || (dtek.isOutageNow && untilText.contains(line.substringAfter("– ")))) {
+                            R.drawable.widget_row_active
+                        } else {
+                            0
+                        }
+                    )
+                } else {
+                    views.setViewVisibility(slotIds[i], View.GONE)
+                }
+            }
 
             val intent = Intent(context, MainActivity::class.java)
             val pi = PendingIntent.getActivity(
