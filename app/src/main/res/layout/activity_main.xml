@@ -8,134 +8,239 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <ScrollView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:orientation="vertical">
 
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <!-- TAB 1: SCHEDULE -->
+            <ScrollView
+                android:id="@+id/tab_schedule"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:fillViewport="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="❄ Розклад уроків"
+                        android:textColor="#FFFFFF"
+                        android:textSize="26sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/app_date"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="П'ятниця, 4 грудня"
+                        android:textColor="#8E8E93"
+                        android:textSize="14sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:background="@drawable/card_bg"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:id="@+id/app_status"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Зараз іде: —"
+                            android:textColor="#FFFFFF"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/app_timer"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="До кінця: —"
+                            android:textColor="#30D158"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:background="@drawable/widget_pill_bg"
+                        android:orientation="horizontal"
+                        android:padding="4dp">
+
+                        <Button android:id="@+id/app_btn_mon" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:background="@android:color/transparent" android:text="Пн" android:textAllCaps="false" android:textSize="13sp" />
+                        <Button android:id="@+id/app_btn_tue" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:background="@android:color/transparent" android:text="Вт" android:textAllCaps="false" android:textSize="13sp" />
+                        <Button android:id="@+id/app_btn_wed" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:background="@android:color/transparent" android:text="Ср" android:textAllCaps="false" android:textSize="13sp" />
+                        <Button android:id="@+id/app_btn_thu" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:background="@android:color/transparent" android:text="Чт" android:textAllCaps="false" android:textSize="13sp" />
+                        <Button android:id="@+id/app_btn_fri" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:background="@android:color/transparent" android:text="Пт" android:textAllCaps="false" android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/app_lessons"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:orientation="vertical" />
+
+                    <Button
+                        android:id="@+id/btn_pin_widget"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/widget_pill_active"
+                        android:text="Додати віджет розкладу"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btn_check_update"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/card_bg"
+                        android:text="Перевірити оновлення"
+                        android:textAllCaps="false"
+                        android:textColor="#8E8E93"
+                        android:textSize="13sp" />
+                </LinearLayout>
+            </ScrollView>
+
+            <!-- TAB 2: DTEK POWER SCHEDULE -->
+            <ScrollView
+                android:id="@+id/tab_dtek"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:fillViewport="true"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="⚡ Графік світла"
+                        android:textColor="#FFFFFF"
+                        android:textSize="26sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="м. Кривий Ріг, просп. Героїв-підпільників, 6 · Черга 8.1"
+                        android:textColor="#8E8E93"
+                        android:textSize="13sp" />
+
+                    <LinearLayout
+                        android:id="@+id/card_dtek"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp"
+                        android:background="@drawable/card_bg"
+                        android:orientation="vertical"
+                        android:padding="18dp">
+
+                        <TextView
+                            android:id="@+id/app_dtek_title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="⚡ Черга 8.1"
+                            android:textColor="#FFD60A"
+                            android:textSize="20sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/app_dtek_sub"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Натисни нижче, щоб оновити графік з ДТЕК"
+                            android:textColor="#AEAEB2"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <Button
+                        android:id="@+id/btn_open_dtek"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="16dp"
+                        android:background="@drawable/widget_pill_active"
+                        android:text="Оновити графік з сайту ДТЕК"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btn_pin_dtek_widget"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/card_bg"
+                        android:text="Додати віджет ДТЕК на екран"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </ScrollView>
+        </FrameLayout>
+
+        <!-- BOTTOM NAVIGATION BAR -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="20dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="❄ Розклад уроків"
-                android:textColor="#FFFFFF"
-                android:textSize="26sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/app_date"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="П'ятниця, 4 грудня"
-                android:textColor="#8E8E93"
-                android:textSize="14sp" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/card_bg"
-                android:orientation="vertical"
-                android:padding="14dp">
-
-                <TextView
-                    android:id="@+id/app_status"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Зараз іде: —"
-                    android:textColor="#FFFFFF"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/app_timer"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="До кінця: —"
-                    android:textColor="#30D158"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/card_dtek"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/card_bg"
-                android:orientation="vertical"
-                android:padding="14dp">
-
-                <TextView
-                    android:id="@+id/app_dtek_title"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="⚡ ДТЕК · Черга 8.1"
-                    android:textColor="#FFD60A"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/app_dtek_sub"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="м. Кривий Ріг, просп. Героїв-підпільників, 6"
-                    android:textColor="#8E8E93"
-                    android:textSize="12sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/widget_pill_bg"
-                android:orientation="horizontal"
-                android:padding="4dp">
-
-                <Button android:id="@+id/app_btn_mon" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:background="@android:color/transparent" android:text="Пн" android:textAllCaps="false" android:textSize="13sp" />
-                <Button android:id="@+id/app_btn_tue" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:background="@android:color/transparent" android:text="Вт" android:textAllCaps="false" android:textSize="13sp" />
-                <Button android:id="@+id/app_btn_wed" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:background="@android:color/transparent" android:text="Ср" android:textAllCaps="false" android:textSize="13sp" />
-                <Button android:id="@+id/app_btn_thu" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:background="@android:color/transparent" android:text="Чт" android:textAllCaps="false" android:textSize="13sp" />
-                <Button android:id="@+id/app_btn_fri" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:background="@android:color/transparent" android:text="Пт" android:textAllCaps="false" android:textSize="13sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/app_lessons"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:orientation="vertical" />
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/widget_bg"
+            android:orientation="horizontal"
+            android:padding="6dp">
 
             <Button
-                android:id="@+id/btn_pin_widget"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="12dp"
+                android:id="@+id/nav_schedule"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
                 android:background="@drawable/widget_pill_active"
-                android:text="Додати віджет на головний екран"
+                android:text="❄ Розклад"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
             <Button
-                android:id="@+id/btn_check_update"
-                android:layout_width="match_parent"
-                android:layout_height="42dp"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/card_bg"
-                android:text="Перевірити оновлення"
+                android:id="@+id/nav_dtek"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:text="⚡ Світло"
                 android:textAllCaps="false"
                 android:textColor="#8E8E93"
-                android:textSize="13sp" />
+                android:textSize="14sp"
+                android:textStyle="bold" />
         </LinearLayout>
-    </ScrollView>
+    </LinearLayout>
 </FrameLayout>

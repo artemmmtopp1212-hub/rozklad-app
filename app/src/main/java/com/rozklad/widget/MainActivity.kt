@@ -12,15 +12,18 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
+import android.view.View
 import android.view.animation.OvershootInterpolator
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 
 class MainActivity : AppCompatActivity() {
 
     private var selectedDay = ScheduleData.defaultTodayIndex()
+    private var currentTab = 0 // 0 = schedule, 1 = dtek
     private val handler = Handler(Looper.getMainLooper())
     private val ticker = object : Runnable {
         override fun run() {
@@ -28,6 +31,11 @@ class MainActivity : AppCompatActivity() {
             handler.postDelayed(this, 30_000L)
         }
     }
+
+    private lateinit var tabSchedule: ScrollView
+    private lateinit var tabDtek: ScrollView
+    private lateinit var navSchedule: Button
+    private lateinit var navDtek: Button
 
     private lateinit var dateView: TextView
     private lateinit var statusView: TextView
@@ -41,6 +49,11 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        tabSchedule = findViewById(R.id.tab_schedule)
+        tabDtek = findViewById(R.id.tab_dtek)
+        navSchedule = findViewById(R.id.nav_schedule)
+        navDtek = findViewById(R.id.nav_dtek)
+
         dateView = findViewById(R.id.app_date)
         statusView = findViewById(R.id.app_status)
         timerView = findViewById(R.id.app_timer)
@@ -48,6 +61,15 @@ class MainActivity : AppCompatActivity() {
         dtekSubView = findViewById(R.id.app_dtek_sub)
         lessonsContainer = findViewById(R.id.app_lessons)
 
+        navSchedule.typeface = loadManrope(800)
+        navDtek.typeface = loadManrope(800)
+
+        navSchedule.setOnClickListener { switchTab(0, navSchedule) }
+        navDtek.setOnClickListener { switchTab(1, navDtek) }
+
+        findViewById<Button>(R.id.btn_open_dtek).setOnClickListener {
+            startActivity(Intent(this, DtekActivity::class.java))
+        }
         findViewById<LinearLayout>(R.id.card_dtek).setOnClickListener {
             startActivity(Intent(this, DtekActivity::class.java))
         }
@@ -63,13 +85,7 @@ class MainActivity : AppCompatActivity() {
         dayButtons.forEachIndexed { idx, btn ->
             btn.typeface = loadManrope(800)
             btn.setOnClickListener {
-                btn.animate()
-                    .scaleX(0.92f).scaleY(0.92f)
-                    .setDuration(80)
-                    .withEndAction {
-                        btn.animate().scaleX(1f).scaleY(1f).setDuration(180)
-                            .setInterpolator(OvershootInterpolator()).start()
-                    }.start()
+                bounceView(btn)
                 selectedDay = idx
                 render()
             }
@@ -84,6 +100,15 @@ class MainActivity : AppCompatActivity() {
             ScheduleWidgetProvider.updateAllWidgets(this)
         }
 
+        findViewById<Button>(R.id.btn_pin_dtek_widget).setOnClickListener {
+            val manager = AppWidgetManager.getInstance(this)
+            val provider = ComponentName(this, DtekWidgetProvider::class.java)
+            if (manager.isRequestPinAppWidgetSupported) {
+                manager.requestPinAppWidget(provider, null, null)
+            }
+            DtekWidgetProvider.updateAllWidgets(this)
+        }
+
         findViewById<Button>(R.id.btn_check_update).setOnClickListener {
             AppUpdater.checkForUpdates(this, silentIfLatest = false)
         }
@@ -92,10 +117,52 @@ class MainActivity : AppCompatActivity() {
         render()
     }
 
+    private fun switchTab(target: Int, clickedBtn: View) {
+        bounceView(clickedBtn)
+        if (currentTab == target) return
+        currentTab = target
+
+        val incoming = if (target == 0) tabSchedule else tabDtek
+        val outgoing = if (target == 0) tabDtek else tabSchedule
+        val slideOffset = if (target == 1) 48f else -48f
+
+        navSchedule.setBackgroundResource(if (target == 0) R.drawable.widget_pill_active else 0)
+        navSchedule.setTextColor(if (target == 0) Color.WHITE else Color.parseColor("#8E8E93"))
+        navDtek.setBackgroundResource(if (target == 1) R.drawable.widget_pill_active else 0)
+        navDtek.setTextColor(if (target == 1) Color.WHITE else Color.parseColor("#8E8E93"))
+
+        outgoing.animate()
+            .alpha(0f)
+            .setDuration(140)
+            .withEndAction {
+                outgoing.visibility = View.GONE
+                incoming.alpha = 0f
+                incoming.translationX = slideOffset
+                incoming.visibility = View.VISIBLE
+                incoming.animate()
+                    .alpha(1f)
+                    .translationX(0f)
+                    .setDuration(220)
+                    .setInterpolator(OvershootInterpolator(0.8f))
+                    .start()
+            }.start()
+    }
+
+    private fun bounceView(v: View) {
+        v.animate()
+            .scaleX(0.92f).scaleY(0.92f)
+            .setDuration(75)
+            .withEndAction {
+                v.animate().scaleX(1f).scaleY(1f).setDuration(180)
+                    .setInterpolator(OvershootInterpolator()).start()
+            }.start()
+    }
+
     override fun onResume() {
         super.onResume()
         handler.post(ticker)
         ScheduleWidgetProvider.updateAllWidgets(this)
+        DtekWidgetProvider.updateAllWidgets(this)
     }
 
     override fun onPause() {
