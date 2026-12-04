@@ -35,6 +35,7 @@
 
         <receiver
             android:name=".ScheduleWidgetProvider"
+            android:label="Розклад уроків"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -44,6 +45,18 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/schedule_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".DtekWidgetProvider"
+            android:label="ДТЕК Світло (8.1)"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/dtek_widget_info" />
         </receiver>
 
     </application>

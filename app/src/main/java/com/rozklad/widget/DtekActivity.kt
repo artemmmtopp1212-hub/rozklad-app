@@ -130,6 +130,7 @@ class DtekActivity : AppCompatActivity() {
             runOnUiThread {
                 statusTv.text = "$summary ($details)"
                 ScheduleWidgetProvider.updateAllWidgets(this@DtekActivity)
+                DtekWidgetProvider.updateAllWidgets(this@DtekActivity)
                 Toast.makeText(this@DtekActivity, "ДТЕК оновлено: $summary", Toast.LENGTH_SHORT).show()
             }
         }
