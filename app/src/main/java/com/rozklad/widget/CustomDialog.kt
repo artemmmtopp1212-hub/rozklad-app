@@ -21,11 +21,11 @@ object CustomDialog {
     private fun manrope(context: Context, weight: Int): Typeface {
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                Typeface.Builder(context.assets, "fonts/Manrope.ttf")
+                Typeface.Builder(context.assets, "fonts/Inter.ttf")
                     .setFontVariationSettings("'wght' $weight")
                     .build()
             } else {
-                Typeface.createFromAsset(context.assets, "fonts/Manrope.ttf")
+                Typeface.createFromAsset(context.assets, "fonts/Inter.ttf")
             }
         } catch (_: Exception) {
             Typeface.create("sans-serif", Typeface.BOLD)

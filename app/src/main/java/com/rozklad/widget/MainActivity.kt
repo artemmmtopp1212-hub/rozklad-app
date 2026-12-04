@@ -227,11 +227,11 @@ class MainActivity : AppCompatActivity() {
 
         val cardDrawable = GradientDrawable().apply {
             setColor(theme.cardColor)
-            cornerRadius = 36f
-            setStroke(2, Color.argb(30, 255, 255, 255))
+            cornerRadius = 40f
         }
         findViewById<LinearLayout>(R.id.card_sched_status).background = cardDrawable
         findViewById<LinearLayout>(R.id.card_dtek).background = cardDrawable
+        findViewById<LinearLayout>(R.id.card_dtek_timeline).background = cardDrawable
 
         renderThemeOptions()
     }
@@ -363,34 +363,77 @@ class MainActivity : AppCompatActivity() {
         btnSelectQueue.text = "$queueLabel ▾"
         btnSettingsQueue.text = "◆ Черга ДТЕК: ${dtek.queue} ▾"
         dtekTitleView.text = "$queueLabel · ${dtek.summary.substringBefore(" · ")}"
-        dtekTitleView.setTextColor(if (dtek.isOutageNow) Color.parseColor("#FF453A") else Color.parseColor("#30D158"))
-        dtekUpdatedView.text = if (dtek.updatedAt.isNotEmpty()) "Оновлено о ${dtek.updatedAt}" else "Натисніть Оновити"
+        dtekTitleView.setTextColor(if (dtek.isOutageNow) Color.parseColor("#FF453A") else Color.WHITE)
+        dtekUpdatedView.text = "Дніпропетровська обл. (ДТЕК)"
         dtekCdLabelView.text = dtek.countdownLabel
         dtekCdValueView.text = "◆ ${dtek.countdownValue}"
+        findViewById<TextView>(R.id.app_dtek_footer_time).text =
+            if (dtek.updatedAt.isNotEmpty()) "◷  Графік оновлено о ${dtek.updatedAt}" else "◷  Графік оновлено"
 
         dtekIntervalsContainer.removeAllViews()
-        val intervalLines = dtek.details.split("\n", ",").map { it.trim() }.filter { it.isNotEmpty() }
-        intervalLines.forEachIndexed { idx, line ->
-            val card = TextView(this).apply {
-                text = "•  $line"
-                textSize = 15f
-                typeface = loadManrope(700)
-                setTextColor(Color.WHITE)
-                setPadding(28, 20, 28, 20)
-                background = GradientDrawable().apply {
-                    setColor(theme.cardColor)
-                    cornerRadius = 32f
-                    setStroke(2, Color.argb(24, 255, 255, 255))
+        val nowTime = java.time.LocalTime.now()
+        val nowMin = nowTime.hour * 60 + nowTime.minute
+
+        if (dtek.timeline.isNotEmpty()) {
+            dtek.timeline.forEachIndexed { idx, seg ->
+                val isCurrent = nowMin in seg.startMin until seg.endMin
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(44, 24, 44, 24)
+                    if (isCurrent) setBackgroundColor(Color.parseColor("#262629"))
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    )
                 }
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { bottomMargin = 10 }
+
+                val iconTv = TextView(this).apply {
+                    text = if (seg.isOn) "" else "✕"
+                    textSize = 13f
+                    typeface = loadManrope(700)
+                    setTextColor(Color.parseColor("#8E8E93"))
+                    layoutParams = LinearLayout.LayoutParams(56, LinearLayout.LayoutParams.WRAP_CONTENT)
+                }
+
+                val timeTv = TextView(this).apply {
+                    text = "${seg.startText} - ${seg.endText}"
+                    textSize = 15f
+                    typeface = loadManrope(600)
+                    gravity = Gravity.CENTER
+                    setTextColor(if (seg.isOn) Color.parseColor("#FF9500") else Color.parseColor("#8E8E93"))
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                }
+
+                val durTv = TextView(this).apply {
+                    text = seg.durationText
+                    textSize = 14f
+                    typeface = loadManrope(600)
+                    gravity = Gravity.END
+                    setTextColor(Color.parseColor("#8E8E93"))
+                    layoutParams = LinearLayout.LayoutParams(150, LinearLayout.LayoutParams.WRAP_CONTENT)
+                }
+
+                row.addView(iconTv)
+                row.addView(timeTv)
+                row.addView(durTv)
+                row.alpha = 0f
+                row.translationY = 12f
+                row.animate().alpha(1f).translationY(0f).setStartDelay((idx * 35).toLong()).setDuration(180).start()
+                dtekIntervalsContainer.addView(row)
             }
-            card.alpha = 0f
-            card.translationY = 16f
-            card.animate().alpha(1f).translationY(0f).setStartDelay((idx * 40).toLong()).setDuration(200).start()
-            dtekIntervalsContainer.addView(card)
+        } else {
+            val intervalLines = dtek.details.split("\n", ",").map { it.trim() }.filter { it.isNotEmpty() }
+            intervalLines.forEach { line ->
+                val tv = TextView(this).apply {
+                    text = "✕  $line"
+                    textSize = 14f
+                    typeface = loadManrope(600)
+                    setTextColor(Color.parseColor("#8E8E93"))
+                    setPadding(44, 16, 44, 16)
+                }
+                dtekIntervalsContainer.addView(tv)
+            }
         }
 
         // Render Schedule tab
@@ -494,11 +537,11 @@ class MainActivity : AppCompatActivity() {
     private fun loadManrope(weight: Int): Typeface {
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                Typeface.Builder(assets, "fonts/Manrope.ttf")
+                Typeface.Builder(assets, "fonts/Inter.ttf")
                     .setFontVariationSettings("'wght' $weight")
                     .build()
             } else {
-                Typeface.createFromAsset(assets, "fonts/Manrope.ttf")
+                Typeface.createFromAsset(assets, "fonts/Inter.ttf")
             }
         } catch (_: Exception) {
             Typeface.create("sans-serif", Typeface.BOLD)

@@ -40,7 +40,6 @@ object DtekFetcher {
             val body = conn.inputStream.bufferedReader().use { it.readText() }
             val root = JSONObject(body)
 
-            // Save available groups dynamically
             val groupsArr = root.optJSONArray("groups")
             if (groupsArr != null && groupsArr.length() > 0) {
                 val parsedGroups = mutableListOf<String>()
@@ -59,7 +58,7 @@ object DtekFetcher {
             val todayStr = LocalDate.now().toString()
             val nowTime = LocalTime.now()
 
-            data class Slot(val start: LocalTime, val end: LocalTime, val kind: String)
+            data class Slot(val startMin: Int, val endMin: Int, val start: LocalTime, val end: LocalTime)
 
             val todaySlots = mutableListOf<Slot>()
             for (i in 0 until intervalsArr.length()) {
@@ -71,13 +70,56 @@ object DtekFetcher {
                 if (origin == "fact" && startRaw.startsWith(todayStr) && (kind == "off" || kind == "possible")) {
                     val s = OffsetDateTime.parse(startRaw).toLocalTime()
                     val e = OffsetDateTime.parse(endRaw).toLocalTime()
-                    todaySlots.add(Slot(s, e, kind))
+                    val sm = s.hour * 60 + s.minute
+                    val em = if (e.hour == 0 && e.minute == 0 && sm > 0) 1440 else e.hour * 60 + e.minute
+                    if (em > sm) todaySlots.add(Slot(sm, em, s, e))
                 }
             }
 
-            todaySlots.sortBy { it.start }
+            todaySlots.sortBy { it.startMin }
 
-            val currentOff = todaySlots.firstOrNull { !nowTime.isBefore(it.start) && nowTime.isBefore(it.end) }
+            // Build full 24h alternating ON/OFF timeline
+            val timeline = mutableListOf<TimelineSegment>()
+            var cursor = 0
+            for (slot in todaySlots) {
+                if (slot.startMin > cursor) {
+                    timeline.add(
+                        TimelineSegment(
+                            startText = minToStr(cursor),
+                            endText = minToStr(slot.startMin),
+                            durationText = formatMins((slot.startMin - cursor).toLong()),
+                            isOn = true,
+                            startMin = cursor,
+                            endMin = slot.startMin
+                        )
+                    )
+                }
+                timeline.add(
+                    TimelineSegment(
+                        startText = minToStr(slot.startMin),
+                        endText = minToStr(slot.endMin),
+                        durationText = formatMins((slot.endMin - slot.startMin).toLong()),
+                        isOn = false,
+                        startMin = slot.startMin,
+                        endMin = slot.endMin
+                    )
+                )
+                cursor = maxOf(cursor, slot.endMin)
+            }
+            if (cursor < 1440) {
+                timeline.add(
+                    TimelineSegment(
+                        startText = minToStr(cursor),
+                        endText = "00:00",
+                        durationText = formatMins((1440 - cursor).toLong()),
+                        isOn = true,
+                        startMin = cursor,
+                        endMin = 1440
+                    )
+                )
+            }
+
+            val currentOff = todaySlots.firstOrNull { !nowTime.isBefore(it.start) && (it.endMin == 1440 || nowTime.isBefore(it.end)) }
             val nextOff = todaySlots.firstOrNull { it.start.isAfter(nowTime) }
 
             val isOutageNow = currentOff != null
@@ -86,8 +128,9 @@ object DtekFetcher {
             val cdValue: String
 
             if (currentOff != null) {
-                val mins = Duration.between(nowTime, currentOff.end).toMinutes().coerceAtLeast(1)
-                summary = "Немає світла · до ${currentOff.end.format(hmFmt)}"
+                val nowMin = nowTime.hour * 60 + nowTime.minute
+                val mins = (currentOff.endMin - nowMin).toLong().coerceAtLeast(1)
+                summary = "Немає світла · до ${minToStr(currentOff.endMin)}"
                 cdLabel = "До увімкнення світла:"
                 cdValue = formatMins(mins)
             } else if (nextOff != null) {
@@ -102,17 +145,22 @@ object DtekFetcher {
             }
 
             val details = if (todaySlots.isNotEmpty()) {
-                todaySlots.joinToString("\n") { "${it.start.format(hmFmt)} – ${it.end.format(hmFmt)}" }
+                todaySlots.joinToString("\n") { "${minToStr(it.startMin)} – ${minToStr(it.endMin)}" }
             } else {
                 "Сьогодні без відключень"
             }
 
             val updatedAt = LocalTime.now().format(hmFmt)
-            DtekStore.save(context, summary, cdLabel, cdValue, details, isOutageNow, updatedAt)
+            DtekStore.save(context, summary, cdLabel, cdValue, details, timeline, isOutageNow, updatedAt)
             DtekStore.load(context)
         } catch (_: Exception) {
             null
         }
+    }
+
+    private fun minToStr(min: Int): String {
+        val m = if (min >= 1440) 0 else min
+        return String.format("%02d:%02d", m / 60, m % 60)
     }
 
     private fun formatMins(mins: Long): String {
