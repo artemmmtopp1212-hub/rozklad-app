@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/all_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:clipToOutline="true">
+
+    <ImageView
+        android:id="@+id/all_snow_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <!-- Header: Title + Date + DTEK Badge -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingBottom="6dp">
+
+            <TextView
+                android:id="@+id/all_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="✦ Швидкий Доступ"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/all_dtek_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/widget_pill_bg"
+                android:fontFamily="sans-serif-medium"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="3dp"
+                android:text="⚡ Світло є"
+                android:textColor="#30D158"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Body: Left = Schedule, Right = Timer + DTEK -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <!-- Left Column: Lessons -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1.3"
+                android:orientation="vertical"
+                android:paddingEnd="8dp">
+
+                <TextView
+                    android:id="@+id/all_date"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingBottom="4dp"
+                    android:text="Розклад"
+                    android:textColor="#8E8E93"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout android:id="@+id/a_row_0" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingHorizontal="4dp" android:paddingVertical="2dp">
+                    <TextView android:id="@+id/a_time_0" android:layout_width="38dp" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:textColor="#8E8E93" android:textSize="10sp" />
+                    <TextView android:id="@+id/a_subj_0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:fontFamily="sans-serif-medium" android:maxLines="1" android:textColor="#E5E5EA" android:textSize="11sp" android:textStyle="bold" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/a_row_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingHorizontal="4dp" android:paddingVertical="2dp">
+                    <TextView android:id="@+id/a_time_1" android:layout_width="38dp" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:textColor="#8E8E93" android:textSize="10sp" />
+                    <TextView android:id="@+id/a_subj_1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:fontFamily="sans-serif-medium" android:maxLines="1" android:textColor="#E5E5EA" android:textSize="11sp" android:textStyle="bold" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/a_row_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingHorizontal="4dp" android:paddingVertical="2dp">
+                    <TextView android:id="@+id/a_time_2" android:layout_width="38dp" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:textColor="#8E8E93" android:textSize="10sp" />
+                    <TextView android:id="@+id/a_subj_2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:fontFamily="sans-serif-medium" android:maxLines="1" android:textColor="#E5E5EA" android:textSize="11sp" android:textStyle="bold" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/a_row_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingHorizontal="4dp" android:paddingVertical="2dp">
+                    <TextView android:id="@+id/a_time_3" android:layout_width="38dp" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:textColor="#8E8E93" android:textSize="10sp" />
+                    <TextView android:id="@+id/a_subj_3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:fontFamily="sans-serif-medium" android:maxLines="1" android:textColor="#E5E5EA" android:textSize="11sp" android:textStyle="bold" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/a_row_4" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingHorizontal="4dp" android:paddingVertical="2dp">
+                    <TextView android:id="@+id/a_time_4" android:layout_width="38dp" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:textColor="#8E8E93" android:textSize="10sp" />
+                    <TextView android:id="@+id/a_subj_4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:fontFamily="sans-serif-medium" android:maxLines="1" android:textColor="#E5E5EA" android:textSize="11sp" android:textStyle="bold" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/a_row_5" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingHorizontal="4dp" android:paddingVertical="2dp">
+                    <TextView android:id="@+id/a_time_5" android:layout_width="38dp" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:textColor="#8E8E93" android:textSize="10sp" />
+                    <TextView android:id="@+id/a_subj_5" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:fontFamily="sans-serif-medium" android:maxLines="1" android:textColor="#E5E5EA" android:textSize="11sp" android:textStyle="bold" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/a_row_6" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingHorizontal="4dp" android:paddingVertical="2dp">
+                    <TextView android:id="@+id/a_time_6" android:layout_width="38dp" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:textColor="#8E8E93" android:textSize="10sp" />
+                    <TextView android:id="@+id/a_subj_6" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:fontFamily="sans-serif-medium" android:maxLines="1" android:textColor="#E5E5EA" android:textSize="11sp" android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Right Column: Lesson Timer + DTEK Intervals -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/widget_pill_bg"
+                android:orientation="vertical"
+                android:padding="8dp">
+
+                <TextView
+                    android:id="@+id/all_timer_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="ЗАРАЗ"
+                    android:textColor="#5E9EFF"
+                    android:textSize="9sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/all_timer_value"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:text="ще 15 хв"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/all_dtek_queue"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingTop="8dp"
+                    android:text="◆ ДТЕК 8.1"
+                    android:textColor="#FFD60A"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/all_dtek_until"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:text="до 18:00"
+                    android:textColor="#AEAEB2"
+                    android:textSize="10sp" />
+
+                <TextView android:id="@+id/all_dtek_slot_0" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:paddingTop="4dp" android:textColor="#FFFFFF" android:textSize="10sp" />
+                <TextView android:id="@+id/all_dtek_slot_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFF" android:textSize="10sp" />
+                <TextView android:id="@+id/all_dtek_slot_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFF" android:textSize="10sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

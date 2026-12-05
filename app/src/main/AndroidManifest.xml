@@ -56,7 +56,7 @@
 
         <receiver
             android:name=".DtekWidgetProvider"
-            android:label="ДТЕК Світло (8.1)"
+            android:label="ДТЕК Світло (Великий)"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -64,6 +64,55 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/dtek_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".DtekSmallWidgetProvider"
+            android:label="ДТЕК Світло (Малий)"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/dtek_small_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".ScheduleSmallWidgetProvider"
+            android:label="Розклад (Малий)"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/schedule_small_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".ScheduleLargeWidgetProvider"
+            android:label="Розклад (Великий)"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.rozklad.widget.ACTION_LARGE_SELECT_DAY" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/schedule_large_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".AllInOneWidgetProvider"
+            android:label="Швидкий Доступ (Все разом)"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/all_in_one_widget_info" />
         </receiver>
 
     </application>
