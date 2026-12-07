@@ -149,10 +149,7 @@ class MainActivity : AppCompatActivity() {
         lessonsContainer = findViewById(R.id.app_lessons)
 
         val boldFont = loadManrope(800)
-        navSchedule.typeface = boldFont
-        navDtek.typeface = boldFont
         navHomework.typeface = boldFont
-        navSettings.typeface = boldFont
         btnViewMode.typeface = boldFont
         btnSelectQueue.typeface = boldFont
         btnDtekToday.typeface = boldFont
