@@ -782,8 +782,21 @@ class MainActivity : AppCompatActivity() {
         val theme = ThemeStore.getTheme(this)
         val snowOn = ThemeStore.isSnowEnabled(this)
 
-        rootBg.setBackgroundColor(theme.bgColor)
-        window.statusBarColor = theme.bgColor
+        if (theme == AppTheme.VAULTA) {
+            rootBg.background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(
+                    Color.parseColor("#2B6BFF"),
+                    Color.parseColor("#112966"),
+                    Color.parseColor("#060B18"),
+                    Color.parseColor("#040710")
+                )
+            )
+            window.statusBarColor = Color.parseColor("#2B6BFF")
+        } else {
+            rootBg.setBackgroundColor(theme.bgColor)
+            window.statusBarColor = theme.bgColor
+        }
         window.navigationBarColor = theme.bgColor
         WindowInsetsControllerCompat(window, window.decorView).apply {
             isAppearanceLightStatusBars = theme.isLight
