@@ -193,7 +193,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         AlertStore.fetchAsync(this) {
-            if (currentTab == 0) renderSchedule()
+            if (currentTab == 0) render()
         }
 
         homeworkItems = HomeworkStore.loadCached(this)
