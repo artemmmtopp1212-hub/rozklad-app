@@ -679,7 +679,8 @@
                 android:text="◈ ДЗ"
                 android:textColor="#8E8E93"
                 android:textSize="12sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/nav_settings"

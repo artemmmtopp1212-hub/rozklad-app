@@ -152,6 +152,23 @@ object ScheduleData {
 
         val ukLocale = Locale("uk", "UA")
         val monthName = today.month.getDisplayName(TextStyle.FULL, ukLocale)
+        if (todayIndex >= 5) {
+            val weekendName = if (todayIndex == 5) "Субота" else "Неділя"
+            return ScheduleState(
+                dayIndex = safeDay,
+                todayIndex = todayIndex,
+                isEvenDay = isEven,
+                dateLabel = "$weekendName, ${today.dayOfMonth} $monthName",
+                activeLessonIndex = -1,
+                mode = LessonMode.DONE,
+                statusLabel = "Вихідний",
+                statusValue = "Сьогодні вихідний",
+                statusSub = "Уроків немає",
+                timerLabel = "Відпочинок",
+                timerValue = "Вихідний",
+                timerSub = "Гарного дня ✦"
+            )
+        }
         val dateLabel = if (safeDay == todayIndex) {
             "${day.fullName}, ${today.dayOfMonth} $monthName"
         } else {

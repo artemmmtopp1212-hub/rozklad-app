@@ -192,6 +192,10 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        AlertStore.fetchAsync(this) {
+            if (currentTab == 0) renderSchedule()
+        }
+
         homeworkItems = HomeworkStore.loadCached(this)
         HomeworkStore.fetchAsync(this) { list ->
             if (list != null) {
@@ -1083,6 +1087,35 @@ class MainActivity : AppCompatActivity() {
 
         row.addView(timeTv)
         row.addView(subjTv)
+
+        val todayIdx = java.time.LocalDate.now().dayOfWeek.value - 1
+        if (selectedDay == todayIdx && todayIdx in 0..4 && !showAllDays) {
+            val nowMin = java.time.LocalTime.now().let { it.hour * 60 + it.minute }
+            val alertMins = AlertStore.getLessonAlertMinutes(this, bell.startMinutes, bell.endMinutes)
+            if (alertMins > 0) {
+                val alertBadge = TextView(this).apply {
+                    text = "⚠ $alertMins хв"
+                    textSize = 11f
+                    typeface = loadManrope(800)
+                    setTextColor(Color.parseColor("#FF453A"))
+                    setPadding(16, 6, 16, 6)
+                    background = GradientDrawable().apply {
+                        setColor(Color.argb(36, 255, 69, 58))
+                        cornerRadius = 16f
+                    }
+                }
+                row.addView(alertBadge)
+            } else if (nowMin > bell.endMinutes) {
+                val checkTv = TextView(this).apply {
+                    text = "✓"
+                    textSize = 18f
+                    typeface = loadManrope(800)
+                    setTextColor(Color.parseColor("#30D158"))
+                    setPadding(12, 0, 4, 0)
+                }
+                row.addView(checkTv)
+            }
+        }
         row.alpha = 0f
         row.translationY = 24f
         row.scaleX = 0.96f
