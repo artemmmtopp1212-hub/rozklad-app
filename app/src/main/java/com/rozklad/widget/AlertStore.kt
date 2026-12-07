@@ -37,8 +37,10 @@ object AlertStore {
                     val body = conn.inputStream.bufferedReader().readText()
                     val json = JSONObject(body)
                     val states = json.optJSONObject("states")
-                    val dnipro = states?.optJSONObject("Дніпропетровська область")
-                    val isAlert = dnipro?.optBoolean("alertnow", false) ?: false
+                    val region = states?.optJSONObject("Криворізький район")
+                        ?: states?.optJSONObject("м. Кривий Ріг")
+                        ?: states?.optJSONObject("Дніпропетровська область")
+                    val isAlert = region?.optBoolean("alertnow", false) ?: false
                     recordState(context, isAlert)
                 }
                 conn.disconnect()
