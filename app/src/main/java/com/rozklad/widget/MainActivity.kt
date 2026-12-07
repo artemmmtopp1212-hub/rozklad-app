@@ -1003,23 +1003,25 @@ class MainActivity : AppCompatActivity() {
             val isSel = idx == target
             navLabels[idx]?.setTextColor(if (isSel) (if (theme == AppTheme.LIQUID) Color.WHITE else theme.accentColor) else theme.textSecondary)
         }
+        val fluidInterp = android.view.animation.PathInterpolator(0.22f, 1f, 0.36f, 1f)
         findViewById<View>(R.id.nav_indicator)?.let { ind ->
             val targetBtn = navs[target]
             val lp = ind.layoutParams
             lp.width = targetBtn.width
             ind.layoutParams = lp
+            ind.animate().cancel()
             ind.animate()
                 .translationX(targetBtn.x)
-                .scaleX(1.16f)
-                .scaleY(0.86f)
-                .setDuration(170)
-                .setInterpolator(OvershootInterpolator(0.9f))
+                .scaleX(1.22f)
+                .scaleY(0.84f)
+                .setDuration(220)
+                .setInterpolator(fluidInterp)
                 .withEndAction {
                     ind.animate()
                         .scaleX(1f)
                         .scaleY(1f)
-                        .setDuration(180)
-                        .setInterpolator(OvershootInterpolator(1.2f))
+                        .setDuration(260)
+                        .setInterpolator(fluidInterp)
                         .start()
                 }
                 .start()
@@ -1030,21 +1032,38 @@ class MainActivity : AppCompatActivity() {
             3 -> findViewById<LottieAnimationView>(R.id.lottie_settings)?.playAnimation()
         }
 
+        val dir = if (target > prevTab) 1f else -1f
+        outgoing.animate().cancel()
+        incoming.animate().cancel()
+
         outgoing.animate()
             .alpha(0f)
-            .setDuration(130)
+            .translationX(-80f * dir)
+            .scaleX(0.97f)
+            .scaleY(0.97f)
+            .setDuration(260)
+            .setInterpolator(fluidInterp)
             .withEndAction {
                 outgoing.visibility = View.GONE
-                incoming.alpha = 0f
-                incoming.translationX = slideOffset
-                incoming.visibility = View.VISIBLE
-                incoming.animate()
-                    .alpha(1f)
-                    .translationX(0f)
-                    .setDuration(220)
-                    .setInterpolator(OvershootInterpolator(0.85f))
-                    .start()
+                outgoing.translationX = 0f
+                outgoing.scaleX = 1f
+                outgoing.scaleY = 1f
+                outgoing.alpha = 1f
             }.start()
+
+        incoming.alpha = 0f
+        incoming.translationX = 90f * dir
+        incoming.scaleX = 0.97f
+        incoming.scaleY = 0.97f
+        incoming.visibility = View.VISIBLE
+        incoming.animate()
+            .alpha(1f)
+            .translationX(0f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(380)
+            .setInterpolator(fluidInterp)
+            .start()
     }
 
     private fun bounceView(v: View) {
