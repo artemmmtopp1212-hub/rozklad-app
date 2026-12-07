@@ -150,7 +150,14 @@ class MainActivity : AppCompatActivity() {
         val boldFont = loadManrope(800)
         navSchedule.typeface = boldFont
         navDtek.typeface = boldFont
-        navHomework.typeface = boldFont
+        navSchedule.text = "⌂\nРозклад"
+        navDtek.text = "⚡\nСвітло"
+        navSettings.text = "☰\nМеню"
+        listOf(navSchedule, navDtek, navSettings).forEach { nav ->
+            nav.textSize = 11f
+            nav.setLineSpacing(2f, 1f)
+            nav.typeface = loadManrope(600)
+        }
         navSettings.typeface = boldFont
         btnViewMode.typeface = boldFont
         btnSelectQueue.typeface = boldFont
@@ -825,9 +832,15 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.app_dtek_icon_top).background = badgeDrawable
         findViewById<TextView>(R.id.app_dtek_badge).background = badgeDrawable
 
-        fun makeCardDrawable() = GradientDrawable().apply {
-            setColor(theme.cardColor)
-            cornerRadius = 52f
+        fun makeCardDrawable() = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            if (theme == AppTheme.LIQUID) {
+                intArrayOf(Color.argb(48, 255, 255, 255), Color.argb(18, 255, 255, 255))
+            } else {
+                intArrayOf(theme.cardColor, theme.cardColor)
+            }
+        ).apply {
+            cornerRadius = 56f
             setStroke(2, theme.borderColor)
         }
         findViewById<LinearLayout>(R.id.card_sched_status).background = makeCardDrawable()
@@ -856,9 +869,15 @@ class MainActivity : AppCompatActivity() {
             setColor(theme.pillBgColor)
             cornerRadius = 44f
         }
-        findViewById<LinearLayout>(R.id.bottom_nav_bar).background = GradientDrawable().apply {
-            setColor(theme.cardColor)
-            cornerRadius = 64f
+        findViewById<LinearLayout>(R.id.bottom_nav_bar).background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            if (theme == AppTheme.LIQUID) {
+                intArrayOf(Color.argb(52, 255, 255, 255), Color.argb(20, 255, 255, 255))
+            } else {
+                intArrayOf(theme.cardColor, theme.cardColor)
+            }
+        ).apply {
+            cornerRadius = 999f
             setStroke(2, theme.borderColor)
         }
 
@@ -879,9 +898,13 @@ class MainActivity : AppCompatActivity() {
         val navs = listOf(navSchedule, navDtek, navHomework, navSettings)
         navs.forEachIndexed { idx, btn ->
             if (idx == currentTab) {
-                stylePillButton(btn, theme.accentColor, contrastOn(theme.accentColor), 0, 52f)
+                if (theme == AppTheme.LIQUID) {
+                    stylePillButton(btn, Color.argb(48, 255, 255, 255), Color.WHITE, Color.argb(90, 255, 255, 255), 999f)
+                } else {
+                    stylePillButton(btn, Color.TRANSPARENT, theme.accentColor, 0, 999f)
+                }
             } else {
-                stylePillButton(btn, Color.TRANSPARENT, theme.textSecondary, 0, 52f)
+                stylePillButton(btn, Color.TRANSPARENT, theme.textSecondary, 0, 999f)
             }
         }
 
@@ -959,9 +982,13 @@ class MainActivity : AppCompatActivity() {
         val theme = ThemeStore.getTheme(this)
         navs.forEachIndexed { idx, btn ->
             if (idx == target) {
-                stylePillButton(btn, theme.accentColor, contrastOn(theme.accentColor), 0, 52f)
+                if (theme == AppTheme.LIQUID) {
+                    stylePillButton(btn, Color.argb(48, 255, 255, 255), Color.WHITE, Color.argb(90, 255, 255, 255), 999f)
+                } else {
+                    stylePillButton(btn, Color.TRANSPARENT, theme.accentColor, 0, 999f)
+                }
             } else {
-                stylePillButton(btn, Color.TRANSPARENT, theme.textSecondary, 0, 52f)
+                stylePillButton(btn, Color.TRANSPARENT, theme.textSecondary, 0, 999f)
             }
         }
 
@@ -1275,20 +1302,21 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun loadManrope(weight: Int): Typeface {
+        val cleanWeight = when {
+            weight >= 800 -> 600
+            weight >= 700 -> 500
+            else -> 400
+        }
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                Typeface.Builder(assets, "fonts/Manrope.ttf")
-                    .setFontVariationSettings("'wght' $weight")
+                Typeface.Builder(assets, "fonts/Inter.ttf")
+                    .setFontVariationSettings("'wght' $cleanWeight")
                     .build()
             } else {
-                Typeface.createFromAsset(assets, "fonts/Manrope.ttf")
+                Typeface.createFromAsset(assets, "fonts/Inter.ttf")
             }
         } catch (_: Exception) {
-            try {
-                Typeface.createFromAsset(assets, "fonts/Inter.ttf")
-            } catch (_: Exception) {
-                Typeface.create("sans-serif", Typeface.BOLD)
-            }
+            Typeface.create("sans-serif", Typeface.NORMAL)
         }
     }
 }
