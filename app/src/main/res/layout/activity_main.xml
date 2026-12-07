@@ -630,15 +630,24 @@
         </FrameLayout>
 
         <!-- BOTTOM NAVIGATION BAR -->
-        <LinearLayout
+        <FrameLayout
             android:id="@+id/bottom_nav_bar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="16dp"
             android:layout_marginBottom="14dp"
             android:background="@drawable/widget_bg"
-            android:orientation="horizontal"
             android:padding="6dp">
+
+            <View
+                android:id="@+id/nav_indicator"
+                android:layout_width="100dp"
+                android:layout_height="48dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/nav_schedule"
@@ -719,6 +728,7 @@
                     android:textColor="#8E8E93"
                     android:textSize="10sp" />
             </LinearLayout>
-        </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
     </LinearLayout>
 </FrameLayout>

@@ -11,8 +11,8 @@ android {
         applicationId = "com.rozklad.widget"
         minSdk = 26
         targetSdk = 34
-        versionCode = 28
-        versionName = "1.3"
+        versionCode = 29
+        versionName = "1.4"
     }
 
     signingConfigs {

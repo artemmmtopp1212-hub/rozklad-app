@@ -860,7 +860,7 @@ class MainActivity : AppCompatActivity() {
             setColor(theme.pillBgColor)
             cornerRadius = 44f
         }
-        findViewById<LinearLayout>(R.id.bottom_nav_bar).background = GradientDrawable(
+        findViewById<View>(R.id.bottom_nav_bar).background = GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
             if (theme == AppTheme.LIQUID) {
                 intArrayOf(Color.argb(52, 255, 255, 255), Color.argb(20, 255, 255, 255))
@@ -886,6 +886,18 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btn_check_update)?.let { stylePillButton(it, theme.accentColor, contrastOn(theme.accentColor), 0, 40f) }
         findViewById<Button>(R.id.btn_open_dtek)?.let { stylePillButton(it, theme.accentColor, contrastOn(theme.accentColor), 0, 48f) }
 
+        val navIndicator = findViewById<View>(R.id.nav_indicator)
+        navIndicator?.background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            if (theme == AppTheme.LIQUID) {
+                intArrayOf(Color.argb(65, 255, 255, 255), Color.argb(28, 255, 255, 255))
+            } else {
+                intArrayOf(theme.pillBgColor, theme.pillBgColor)
+            }
+        ).apply {
+            cornerRadius = 999f
+            setStroke(2, if (theme == AppTheme.LIQUID) Color.argb(110, 255, 255, 255) else theme.borderColor)
+        }
         val navs = listOf(navSchedule, navDtek, navHomework, navSettings)
         val navLabels = listOf(
             findViewById<TextView>(R.id.nav_schedule_label),
@@ -894,15 +906,18 @@ class MainActivity : AppCompatActivity() {
             findViewById<TextView>(R.id.nav_settings_label)
         )
         navs.forEachIndexed { idx, btn ->
+            btn.background = null
             val isSel = idx == currentTab
-            btn.background = if (isSel && theme == AppTheme.LIQUID) {
-                GradientDrawable().apply {
-                    setColor(Color.argb(48, 255, 255, 255))
-                    cornerRadius = 999f
-                    setStroke(2, Color.argb(90, 255, 255, 255))
-                }
-            } else null
             navLabels[idx]?.setTextColor(if (isSel) (if (theme == AppTheme.LIQUID) Color.WHITE else theme.accentColor) else theme.textSecondary)
+        }
+        navs[currentTab].post {
+            val targetBtn = navs[currentTab]
+            navIndicator?.let { ind ->
+                val lp = ind.layoutParams
+                lp.width = targetBtn.width
+                ind.layoutParams = lp
+                ind.translationX = targetBtn.x
+            }
         }
 
         renderThemeOptions()
@@ -984,15 +999,30 @@ class MainActivity : AppCompatActivity() {
             findViewById<TextView>(R.id.nav_settings_label)
         )
         navs.forEachIndexed { idx, btn ->
+            btn.background = null
             val isSel = idx == target
-            btn.background = if (isSel && theme == AppTheme.LIQUID) {
-                GradientDrawable().apply {
-                    setColor(Color.argb(48, 255, 255, 255))
-                    cornerRadius = 999f
-                    setStroke(2, Color.argb(90, 255, 255, 255))
-                }
-            } else null
             navLabels[idx]?.setTextColor(if (isSel) (if (theme == AppTheme.LIQUID) Color.WHITE else theme.accentColor) else theme.textSecondary)
+        }
+        findViewById<View>(R.id.nav_indicator)?.let { ind ->
+            val targetBtn = navs[target]
+            val lp = ind.layoutParams
+            lp.width = targetBtn.width
+            ind.layoutParams = lp
+            ind.animate()
+                .translationX(targetBtn.x)
+                .scaleX(1.16f)
+                .scaleY(0.86f)
+                .setDuration(170)
+                .setInterpolator(OvershootInterpolator(0.9f))
+                .withEndAction {
+                    ind.animate()
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .setDuration(180)
+                        .setInterpolator(OvershootInterpolator(1.2f))
+                        .start()
+                }
+                .start()
         }
         when (target) {
             0 -> findViewById<LottieAnimationView>(R.id.lottie_home)?.playAnimation()
