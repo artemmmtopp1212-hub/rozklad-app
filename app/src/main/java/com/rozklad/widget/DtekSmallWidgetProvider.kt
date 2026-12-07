@@ -44,6 +44,15 @@ class DtekSmallWidgetProvider : AppWidgetProvider() {
             )
             views.setOnClickPendingIntent(R.id.dtek_small_root, pi)
 
+            val refreshIntent = Intent(context, DtekWidgetProvider::class.java).apply {
+                action = DtekWidgetProvider.ACTION_REFRESH_DTEK
+            }
+            val refreshPi = PendingIntent.getBroadcast(
+                context, 206, refreshIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.dtek_small_until, refreshPi)
+
             manager.updateAppWidget(appWidgetId, views)
         }
     }

@@ -107,6 +107,15 @@ class AllInOneWidgetProvider : AppWidgetProvider() {
             )
             views.setOnClickPendingIntent(R.id.all_widget_root, pi)
 
+            val refreshIntent = Intent(context, DtekWidgetProvider::class.java).apply {
+                action = DtekWidgetProvider.ACTION_REFRESH_DTEK
+            }
+            val refreshPi = PendingIntent.getBroadcast(
+                context, 207, refreshIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.all_dtek_badge, refreshPi)
+
             manager.updateAppWidget(appWidgetId, views)
         }
     }

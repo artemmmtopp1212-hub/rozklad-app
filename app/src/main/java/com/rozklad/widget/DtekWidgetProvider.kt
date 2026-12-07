@@ -13,6 +13,7 @@ import android.widget.RemoteViews
 class DtekWidgetProvider : AppWidgetProvider() {
 
     companion object {
+        const val ACTION_REFRESH_DTEK = "com.rozklad.widget.ACTION_REFRESH_DTEK"
         private val slotIds = intArrayOf(
             R.id.dtek_slot_0, R.id.dtek_slot_1, R.id.dtek_slot_2, R.id.dtek_slot_3, R.id.dtek_slot_4
         )
@@ -48,8 +49,17 @@ class DtekWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.dtek_widget_until, untilText)
             views.setTextViewText(
                 R.id.dtek_widget_time,
-                if (dtek.updatedAt.isNotEmpty()) "Оновлено ${dtek.updatedAt}" else "Оновлюється..."
+                if (dtek.updatedAt.isNotEmpty()) "↻ Оновлено ${dtek.updatedAt}" else "↻ Оновити"
             )
+
+            val refreshIntent = Intent(context, DtekWidgetProvider::class.java).apply {
+                action = ACTION_REFRESH_DTEK
+            }
+            val refreshPi = PendingIntent.getBroadcast(
+                context, 205, refreshIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.dtek_widget_time, refreshPi)
 
             val lines = dtek.details
                 .split("\n", ",")
@@ -83,6 +93,17 @@ class DtekWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.dtek_widget_root, pi)
 
             manager.updateAppWidget(appWidgetId, views)
+        }
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == ACTION_REFRESH_DTEK) {
+            DtekFetcher.fetchAsync(context) {
+                updateAllWidgets(context)
+                DtekSmallWidgetProvider.updateAllWidgets(context)
+                AllInOneWidgetProvider.updateAllWidgets(context)
+            }
         }
     }
 
