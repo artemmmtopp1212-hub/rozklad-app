@@ -35,6 +35,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.WindowInsetsControllerCompat
 import java.net.URL
 import kotlin.concurrent.thread
 
@@ -754,6 +755,29 @@ class MainActivity : AppCompatActivity() {
             .setInterpolator(OvershootInterpolator(1.1f)).start()
     }
 
+    private fun stylePillButton(
+        view: TextView,
+        bgColor: Int,
+        txtColor: Int,
+        strokeColor: Int = 0,
+        radius: Float = 48f
+    ) {
+        if (view is Button) {
+            view.backgroundTintList = null
+        }
+        view.background = GradientDrawable().apply {
+            setColor(bgColor)
+            cornerRadius = radius
+            if (strokeColor != 0) setStroke(2, strokeColor)
+        }
+        view.setTextColor(txtColor)
+    }
+
+    private fun contrastOn(color: Int): Int {
+        val luminance = (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) / 255.0
+        return if (luminance > 0.65) Color.parseColor("#222222") else Color.WHITE
+    }
+
     private fun applyTheme() {
         val theme = ThemeStore.getTheme(this)
         val snowOn = ThemeStore.isSnowEnabled(this)
@@ -761,6 +785,10 @@ class MainActivity : AppCompatActivity() {
         rootBg.setBackgroundColor(theme.bgColor)
         window.statusBarColor = theme.bgColor
         window.navigationBarColor = theme.bgColor
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = theme.isLight
+            isAppearanceLightNavigationBars = theme.isLight
+        }
         snowView.visibility = if (snowOn) View.VISIBLE else View.GONE
         btnToggleSnow.text = if (snowOn) "✦ Сніг у додатку: Увімкнено" else "✦ Сніг у додатку: Вимкнено"
         val notifOn = ThemeStore.isNotificationsEnabled(this)
@@ -768,18 +796,70 @@ class MainActivity : AppCompatActivity() {
 
         val badgeDrawable = GradientDrawable().apply {
             setColor(theme.badgeBg)
-            cornerRadius = 36f
+            cornerRadius = 40f
         }
         findViewById<TextView>(R.id.app_dtek_icon_top).background = badgeDrawable
         findViewById<TextView>(R.id.app_dtek_badge).background = badgeDrawable
 
-        val cardDrawable = GradientDrawable().apply {
+        fun makeCardDrawable() = GradientDrawable().apply {
             setColor(theme.cardColor)
-            cornerRadius = 40f
+            cornerRadius = 52f
+            setStroke(2, theme.borderColor)
         }
-        findViewById<LinearLayout>(R.id.card_sched_status).background = cardDrawable
-        findViewById<LinearLayout>(R.id.card_dtek).background = cardDrawable
-        findViewById<LinearLayout>(R.id.card_dtek_timeline).background = cardDrawable
+        findViewById<LinearLayout>(R.id.card_sched_status).background = makeCardDrawable()
+        findViewById<LinearLayout>(R.id.card_dtek).background = makeCardDrawable()
+        findViewById<LinearLayout>(R.id.card_dtek_timeline).background = makeCardDrawable()
+
+        // Text colors adaptive to light/dark themes
+        findViewById<TextView>(R.id.app_sched_title).setTextColor(theme.textPrimary)
+        dateView.setTextColor(theme.textSecondary)
+        statusView.setTextColor(theme.textPrimary)
+        timerView.setTextColor(theme.accentColor)
+        findViewById<TextView>(R.id.app_dtek_header).setTextColor(theme.textPrimary)
+        dtekUpdatedView.setTextColor(theme.textSecondary)
+        dtekCdLabelView.setTextColor(theme.textSecondary)
+        dtekCdValueView.setTextColor(theme.textPrimary)
+        findViewById<TextView>(R.id.app_dtek_footer_time).setTextColor(theme.textSecondary)
+        findViewById<TextView>(R.id.app_settings_title).setTextColor(theme.textPrimary)
+        findViewById<TextView>(R.id.app_version_label).setTextColor(theme.textSecondary)
+
+        // Track & Bottom Bar
+        findViewById<LinearLayout>(R.id.app_days_bar).background = GradientDrawable().apply {
+            setColor(theme.pillBgColor)
+            cornerRadius = 44f
+        }
+        (btnDtekToday.parent as? View)?.background = GradientDrawable().apply {
+            setColor(theme.pillBgColor)
+            cornerRadius = 44f
+        }
+        findViewById<LinearLayout>(R.id.bottom_nav_bar).background = GradientDrawable().apply {
+            setColor(theme.cardColor)
+            cornerRadius = 64f
+            setStroke(2, theme.borderColor)
+        }
+
+        // Secondary action pills & primary CTAs (remove Material3 purple tint everywhere)
+        stylePillButton(btnViewMode, theme.cardColor, theme.textPrimary, theme.borderColor)
+        stylePillButton(btnSelectQueue, theme.cardColor, theme.textPrimary, theme.borderColor)
+        stylePillButton(btnToggleSnow, theme.cardColor, theme.textPrimary, theme.borderColor, 40f)
+        stylePillButton(btnToggleNotif, theme.cardColor, theme.textPrimary, theme.borderColor, 40f)
+        stylePillButton(btnSettingsQueue, theme.cardColor, theme.textPrimary, theme.borderColor, 40f)
+        findViewById<Button>(R.id.btn_pin_widget)?.let { stylePillButton(it, theme.cardColor, theme.textPrimary, theme.borderColor, 44f) }
+        findViewById<Button>(R.id.btn_share_schedule)?.let { stylePillButton(it, theme.cardColor, theme.textPrimary, theme.borderColor, 44f) }
+        findViewById<Button>(R.id.btn_pin_dtek_widget)?.let { stylePillButton(it, theme.cardColor, theme.textPrimary, theme.borderColor, 44f) }
+        findViewById<Button>(R.id.btn_share_dtek)?.let { stylePillButton(it, theme.cardColor, theme.textPrimary, theme.borderColor, 44f) }
+        findViewById<Button>(R.id.btn_share_tomorrow)?.let { stylePillButton(it, theme.cardColor, theme.textPrimary, theme.borderColor, 40f) }
+        findViewById<Button>(R.id.btn_check_update)?.let { stylePillButton(it, theme.accentColor, contrastOn(theme.accentColor), 0, 40f) }
+        findViewById<Button>(R.id.btn_open_dtek)?.let { stylePillButton(it, theme.accentColor, contrastOn(theme.accentColor), 0, 48f) }
+
+        val navs = listOf(navSchedule, navDtek, navHomework, navSettings)
+        navs.forEachIndexed { idx, btn ->
+            if (idx == currentTab) {
+                stylePillButton(btn, theme.accentColor, contrastOn(theme.accentColor), 0, 52f)
+            } else {
+                stylePillButton(btn, Color.TRANSPARENT, theme.textSecondary, 0, 52f)
+            }
+        }
 
         renderThemeOptions()
     }
@@ -793,12 +873,12 @@ class MainActivity : AppCompatActivity() {
                 text = if (isSel) "✓  ${theme.title}" else "◈  ${theme.title}"
                 textSize = 14f
                 typeface = loadManrope(800)
-                setTextColor(if (isSel) Color.WHITE else Color.parseColor("#AEAEB2"))
+                setTextColor(if (isSel) activeTheme.textPrimary else activeTheme.textSecondary)
                 setPadding(28, 22, 28, 22)
                 background = GradientDrawable().apply {
-                    setColor(if (isSel) Color.argb(38, 255, 255, 255) else theme.cardColor)
-                    cornerRadius = 32f
-                    setStroke(2, if (isSel) theme.accentColor else Color.argb(24, 255, 255, 255))
+                    setColor(if (isSel) activeTheme.pillBgColor else activeTheme.cardColor)
+                    cornerRadius = 36f
+                    setStroke(if (isSel) 3 else 2, if (isSel) activeTheme.accentColor else activeTheme.borderColor)
                 }
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
@@ -852,9 +932,13 @@ class MainActivity : AppCompatActivity() {
         val outgoing = tabs[prevTab]
         val slideOffset = if (target > prevTab) 52f else -52f
 
+        val theme = ThemeStore.getTheme(this)
         navs.forEachIndexed { idx, btn ->
-            btn.setBackgroundResource(if (idx == target) R.drawable.widget_pill_active else 0)
-            btn.setTextColor(if (idx == target) Color.WHITE else Color.parseColor("#8E8E93"))
+            if (idx == target) {
+                stylePillButton(btn, theme.accentColor, contrastOn(theme.accentColor), 0, 52f)
+            } else {
+                stylePillButton(btn, Color.TRANSPARENT, theme.textSecondary, 0, 52f)
+            }
         }
 
         outgoing.animate()
@@ -927,7 +1011,7 @@ class MainActivity : AppCompatActivity() {
         btnSelectQueue.text = "$queueLabel ▾"
         btnSettingsQueue.text = "◆ Черга ДТЕК: ${dtek.queue} ▾"
         dtekTitleView.text = "$queueLabel · ${dtek.summary.substringBefore(" · ")}"
-        dtekTitleView.setTextColor(if (dtek.isOutageNow) Color.parseColor("#FF453A") else Color.WHITE)
+        dtekTitleView.setTextColor(if (dtek.isOutageNow) Color.parseColor("#FF453A") else theme.textPrimary)
         dtekUpdatedView.text = "Дніпропетровська обл. (ДТЕК)"
         dtekCdLabelView.text = dtek.countdownLabel
         dtekCdValueView.text = "◆ ${dtek.countdownValue}"
@@ -935,25 +1019,25 @@ class MainActivity : AppCompatActivity() {
             if (dtek.updatedAt.isNotEmpty()) "◷  Графік оновлено о ${dtek.updatedAt}" else "◷  Графік оновлено"
 
         dtekIntervalsContainer.removeAllViews()
-        val theme = ThemeStore.load(this)
-        val activeBtnBg = GradientDrawable().apply {
-            setColor(theme.accentColor)
-            cornerRadius = 40f
-        }
-        btnDtekToday.backgroundTintList = null
-        btnDtekTomorrow.backgroundTintList = null
-        btnDtekToday.background = if (!dtekShowTomorrow) activeBtnBg else null
-        btnDtekToday.setTextColor(if (!dtekShowTomorrow) (if (theme == AppTheme.BLACK || theme == AppTheme.GRAPHITE) Color.BLACK else Color.WHITE) else Color.parseColor("#8E8E93"))
-        btnDtekTomorrow.background = if (dtekShowTomorrow) activeBtnBg else null
-        btnDtekTomorrow.setTextColor(if (dtekShowTomorrow) (if (theme == AppTheme.BLACK || theme == AppTheme.GRAPHITE) Color.BLACK else Color.WHITE) else Color.parseColor("#8E8E93"))
+        val segActiveBg = if (theme.isLight) theme.cardColor else theme.accentColor
+        val segActiveTxt = if (theme.isLight) theme.textPrimary else contrastOn(theme.accentColor)
+        stylePillButton(
+            btnDtekToday,
+            if (!dtekShowTomorrow) segActiveBg else Color.TRANSPARENT,
+            if (!dtekShowTomorrow) segActiveTxt else theme.textSecondary,
+            if (!dtekShowTomorrow && theme.isLight) theme.borderColor else 0,
+            36f
+        )
+        stylePillButton(
+            btnDtekTomorrow,
+            if (dtekShowTomorrow) segActiveBg else Color.TRANSPARENT,
+            if (dtekShowTomorrow) segActiveTxt else theme.textSecondary,
+            if (dtekShowTomorrow && theme.isLight) theme.borderColor else 0,
+            36f
+        )
 
-        findViewById<Button>(R.id.btn_refresh_dtek)?.apply {
-            backgroundTintList = null
-            background = GradientDrawable().apply {
-                setColor(theme.accentColor)
-                cornerRadius = 44f
-            }
-            setTextColor(if (theme == AppTheme.BLACK || theme == AppTheme.GRAPHITE) Color.BLACK else Color.WHITE)
+        findViewById<Button>(R.id.btn_open_dtek)?.let {
+            stylePillButton(it, theme.accentColor, contrastOn(theme.accentColor), 0, 48f)
         }
 
         val activeTimeline = if (dtekShowTomorrow) dtek.tomorrowTimeline else dtek.timeline
@@ -974,7 +1058,7 @@ class MainActivity : AppCompatActivity() {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
                     setPadding(44, 24, 44, 24)
-                    if (isCurrent) setBackgroundColor(Color.parseColor("#262629"))
+                    if (isCurrent) setBackgroundColor(theme.pillBgColor)
                     layoutParams = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT
@@ -985,16 +1069,16 @@ class MainActivity : AppCompatActivity() {
                     text = if (seg.isOn) "" else "✕"
                     textSize = 13f
                     typeface = loadManrope(700)
-                    setTextColor(Color.parseColor("#8E8E93"))
+                    setTextColor(theme.textSecondary)
                     layoutParams = LinearLayout.LayoutParams(56, LinearLayout.LayoutParams.WRAP_CONTENT)
                 }
 
                 val timeTv = TextView(this).apply {
                     text = "${seg.startText} - ${seg.endText}"
                     textSize = 15f
-                    typeface = loadManrope(600)
+                    typeface = loadManrope(700)
                     gravity = Gravity.CENTER
-                    setTextColor(if (seg.isOn) Color.parseColor("#FF9500") else Color.parseColor("#8E8E93"))
+                    setTextColor(if (seg.isOn) Color.parseColor("#FF9500") else theme.textSecondary)
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 }
 
@@ -1003,7 +1087,7 @@ class MainActivity : AppCompatActivity() {
                     textSize = 14f
                     typeface = loadManrope(600)
                     gravity = Gravity.END
-                    setTextColor(Color.parseColor("#8E8E93"))
+                    setTextColor(theme.textSecondary)
                     layoutParams = LinearLayout.LayoutParams(150, LinearLayout.LayoutParams.WRAP_CONTENT)
                 }
 
@@ -1037,8 +1121,15 @@ class MainActivity : AppCompatActivity() {
 
         dayButtons.forEachIndexed { i, btn ->
             val active = i == state.dayIndex
-            btn.setBackgroundResource(if (active) R.drawable.widget_pill_active else 0)
-            btn.setTextColor(if (active) Color.WHITE else Color.parseColor("#8E8E93"))
+            val segBg = if (theme.isLight) theme.cardColor else theme.accentColor
+            val segTxt = if (theme.isLight) theme.textPrimary else contrastOn(theme.accentColor)
+            stylePillButton(
+                btn,
+                if (active) segBg else Color.TRANSPARENT,
+                if (active) segTxt else theme.textSecondary,
+                if (active && theme.isLight) theme.borderColor else 0,
+                36f
+            )
         }
 
         lessonsContainer.removeAllViews()
@@ -1073,23 +1164,24 @@ class MainActivity : AppCompatActivity() {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(28, 22, 28, 22)
+            setPadding(34, 26, 34, 26)
             background = GradientDrawable().apply {
-                setColor(if (isActive) Color.argb(38, 255, 255, 255) else theme.cardColor)
-                cornerRadius = 32f
-                setStroke(2, if (isActive) theme.accentColor else Color.argb(24, 255, 255, 255))
+                val activeFill = if (theme.isLight) Color.parseColor("#FFF0F3") else Color.argb(38, 255, 255, 255)
+                setColor(if (isActive) activeFill else theme.cardColor)
+                cornerRadius = 40f
+                setStroke(if (isActive) 3 else 2, if (isActive) theme.accentColor else theme.borderColor)
             }
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 12 }
+            ).apply { bottomMargin = 14 }
         }
 
         val timeTv = TextView(this).apply {
             text = "${bell.start}\n${bell.end}"
             textSize = 12f
             typeface = loadManrope(700)
-            setTextColor(if (isActive) Color.WHITE else Color.parseColor("#8E8E93"))
+            setTextColor(if (isActive) theme.accentColor else theme.textSecondary)
             layoutParams = LinearLayout.LayoutParams(130, LinearLayout.LayoutParams.WRAP_CONTENT)
         }
 
@@ -1097,7 +1189,7 @@ class MainActivity : AppCompatActivity() {
             text = title
             textSize = 16f
             typeface = loadManrope(800)
-            setTextColor(Color.WHITE)
+            setTextColor(theme.textPrimary)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
 
@@ -1161,14 +1253,18 @@ class MainActivity : AppCompatActivity() {
     private fun loadManrope(weight: Int): Typeface {
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                Typeface.Builder(assets, "fonts/Inter.ttf")
+                Typeface.Builder(assets, "fonts/Manrope.ttf")
                     .setFontVariationSettings("'wght' $weight")
                     .build()
             } else {
-                Typeface.createFromAsset(assets, "fonts/Inter.ttf")
+                Typeface.createFromAsset(assets, "fonts/Manrope.ttf")
             }
         } catch (_: Exception) {
-            Typeface.create("sans-serif", Typeface.BOLD)
+            try {
+                Typeface.createFromAsset(assets, "fonts/Inter.ttf")
+            } catch (_: Exception) {
+                Typeface.create("sans-serif", Typeface.BOLD)
+            }
         }
     }
 }

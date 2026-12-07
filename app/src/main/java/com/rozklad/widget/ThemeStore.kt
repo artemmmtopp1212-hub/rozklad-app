@@ -9,8 +9,26 @@ enum class AppTheme(
     val bgColor: Int,
     val cardColor: Int,
     val accentColor: Int,
-    val badgeBg: Int
+    val badgeBg: Int,
+    val isLight: Boolean = false,
+    val textPrimary: Int = Color.WHITE,
+    val textSecondary: Int = Color.parseColor("#8E8E93"),
+    val borderColor: Int = Color.argb(26, 255, 255, 255),
+    val pillBgColor: Int = Color.argb(24, 255, 255, 255)
 ) {
+    AIRBNB(
+        id = "airbnb",
+        title = "Airbnb Clean",
+        bgColor = Color.parseColor("#F7F7F7"),
+        cardColor = Color.parseColor("#FFFFFF"),
+        accentColor = Color.parseColor("#FF385C"),
+        badgeBg = Color.parseColor("#FF385C"),
+        isLight = true,
+        textPrimary = Color.parseColor("#222222"),
+        textSecondary = Color.parseColor("#717171"),
+        borderColor = Color.parseColor("#E4E4E7"),
+        pillBgColor = Color.parseColor("#EBEBEB")
+    ),
     BLACK(
         id = "black",
         title = "Чорне скло",
@@ -32,7 +50,7 @@ enum class AppTheme(
         title = "Крижана ніч",
         bgColor = Color.parseColor("#050A14"),
         cardColor = Color.parseColor("#101B2E"),
-        accentColor = Color.parseColor("#64D2FF"),
+        accentColor = Color.parseColor("#0A84FF"),
         badgeBg = Color.parseColor("#0A84FF")
     ),
     EMERALD(
@@ -74,18 +92,10 @@ enum class AppTheme(
         cardColor = Color.parseColor("#25101D"),
         accentColor = Color.parseColor("#FF6482"),
         badgeBg = Color.parseColor("#FF375F")
-    ),
-    AIRBNB(
-        id = "airbnb",
-        title = "Airbnb Clean",
-        bgColor = Color.parseColor("#F7F7F7"),
-        cardColor = Color.parseColor("#FFFFFF"),
-        accentColor = Color.parseColor("#FF385C"),
-        badgeBg = Color.parseColor("#FF385C")
     );
 
     companion object {
-        fun fromId(id: String?): AppTheme = values().firstOrNull { it.id == id } ?: BLACK
+        fun fromId(id: String?): AppTheme = values().firstOrNull { it.id == id } ?: AIRBNB
     }
 }
 
@@ -96,7 +106,7 @@ object ThemeStore {
     private const val KEY_NOTIF = "notif_enabled"
 
     fun getTheme(context: Context): AppTheme {
-        val id = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_THEME, "black")
+        val id = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_THEME, "airbnb")
         return AppTheme.fromId(id)
     }
 
@@ -108,7 +118,7 @@ object ThemeStore {
     }
 
     fun isSnowEnabled(context: Context): Boolean {
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SNOW, true)
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SNOW, false)
     }
 
     fun setSnowEnabled(context: Context, enabled: Boolean) {
