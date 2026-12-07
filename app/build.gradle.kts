@@ -11,8 +11,8 @@ android {
         applicationId = "com.rozklad.widget"
         minSdk = 26
         targetSdk = 34
-        versionCode = 26
-        versionName = "1.1"
+        versionCode = 27
+        versionName = "1.2"
     }
 
     signingConfigs {
@@ -53,6 +53,7 @@ android {
 }
 
 dependencies {
+    implementation("com.airbnb.android:lottie:6.4.0")
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("com.google.android.material:material:1.11.0")

@@ -34,6 +34,7 @@ import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import com.airbnb.lottie.LottieAnimationView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowInsetsControllerCompat
 import java.net.URL
@@ -67,10 +68,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tabHomework: ScrollView
     private lateinit var tabSettings: ScrollView
 
-    private lateinit var navSchedule: TextView
-    private lateinit var navDtek: TextView
+    private lateinit var navSchedule: View
+    private lateinit var navDtek: View
     private lateinit var navHomework: TextView
-    private lateinit var navSettings: TextView
+    private lateinit var navSettings: View
 
     private lateinit var dateView: TextView
     private lateinit var statusView: TextView
@@ -150,14 +151,7 @@ class MainActivity : AppCompatActivity() {
         val boldFont = loadManrope(800)
         navSchedule.typeface = boldFont
         navDtek.typeface = boldFont
-        navSchedule.text = "⌂\nРозклад"
-        navDtek.text = "⚡\nСвітло"
-        navSettings.text = "☰\nМеню"
-        listOf(navSchedule, navDtek, navSettings).forEach { nav ->
-            nav.textSize = 11f
-            nav.setLineSpacing(2f, 1f)
-            nav.typeface = loadManrope(600)
-        }
+        navHomework.typeface = boldFont
         navSettings.typeface = boldFont
         btnViewMode.typeface = boldFont
         btnSelectQueue.typeface = boldFont
@@ -896,16 +890,22 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btn_open_dtek)?.let { stylePillButton(it, theme.accentColor, contrastOn(theme.accentColor), 0, 48f) }
 
         val navs = listOf(navSchedule, navDtek, navHomework, navSettings)
+        val navLabels = listOf(
+            findViewById<TextView>(R.id.nav_schedule_label),
+            findViewById<TextView>(R.id.nav_dtek_label),
+            navHomework,
+            findViewById<TextView>(R.id.nav_settings_label)
+        )
         navs.forEachIndexed { idx, btn ->
-            if (idx == currentTab) {
-                if (theme == AppTheme.LIQUID) {
-                    stylePillButton(btn, Color.argb(48, 255, 255, 255), Color.WHITE, Color.argb(90, 255, 255, 255), 999f)
-                } else {
-                    stylePillButton(btn, Color.TRANSPARENT, theme.accentColor, 0, 999f)
+            val isSel = idx == currentTab
+            btn.background = if (isSel && theme == AppTheme.LIQUID) {
+                GradientDrawable().apply {
+                    setColor(Color.argb(48, 255, 255, 255))
+                    cornerRadius = 999f
+                    setStroke(2, Color.argb(90, 255, 255, 255))
                 }
-            } else {
-                stylePillButton(btn, Color.TRANSPARENT, theme.textSecondary, 0, 999f)
-            }
+            } else null
+            navLabels[idx]?.setTextColor(if (isSel) (if (theme == AppTheme.LIQUID) Color.WHITE else theme.accentColor) else theme.textSecondary)
         }
 
         renderThemeOptions()
@@ -980,16 +980,27 @@ class MainActivity : AppCompatActivity() {
         val slideOffset = if (target > prevTab) 52f else -52f
 
         val theme = ThemeStore.getTheme(this)
+        val navLabels = listOf(
+            findViewById<TextView>(R.id.nav_schedule_label),
+            findViewById<TextView>(R.id.nav_dtek_label),
+            navHomework,
+            findViewById<TextView>(R.id.nav_settings_label)
+        )
         navs.forEachIndexed { idx, btn ->
-            if (idx == target) {
-                if (theme == AppTheme.LIQUID) {
-                    stylePillButton(btn, Color.argb(48, 255, 255, 255), Color.WHITE, Color.argb(90, 255, 255, 255), 999f)
-                } else {
-                    stylePillButton(btn, Color.TRANSPARENT, theme.accentColor, 0, 999f)
+            val isSel = idx == target
+            btn.background = if (isSel && theme == AppTheme.LIQUID) {
+                GradientDrawable().apply {
+                    setColor(Color.argb(48, 255, 255, 255))
+                    cornerRadius = 999f
+                    setStroke(2, Color.argb(90, 255, 255, 255))
                 }
-            } else {
-                stylePillButton(btn, Color.TRANSPARENT, theme.textSecondary, 0, 999f)
-            }
+            } else null
+            navLabels[idx]?.setTextColor(if (isSel) (if (theme == AppTheme.LIQUID) Color.WHITE else theme.accentColor) else theme.textSecondary)
+        }
+        when (target) {
+            0 -> findViewById<LottieAnimationView>(R.id.lottie_home)?.playAnimation()
+            1 -> findViewById<ImageView>(R.id.ic_nav_light)?.let { bounceView(it) }
+            3 -> findViewById<LottieAnimationView>(R.id.lottie_settings)?.playAnimation()
         }
 
         outgoing.animate()
