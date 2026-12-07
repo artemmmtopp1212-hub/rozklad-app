@@ -74,6 +74,14 @@ enum class AppTheme(
         cardColor = Color.parseColor("#25101D"),
         accentColor = Color.parseColor("#FF6482"),
         badgeBg = Color.parseColor("#FF375F")
+    ),
+    AIRBNB(
+        id = "airbnb",
+        title = "Airbnb Clean",
+        bgColor = Color.parseColor("#F7F7F7"),
+        cardColor = Color.parseColor("#FFFFFF"),
+        accentColor = Color.parseColor("#FF385C"),
+        badgeBg = Color.parseColor("#FF385C")
     );
 
     companion object {

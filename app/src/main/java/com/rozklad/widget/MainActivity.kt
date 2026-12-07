@@ -935,10 +935,26 @@ class MainActivity : AppCompatActivity() {
             if (dtek.updatedAt.isNotEmpty()) "◷  Графік оновлено о ${dtek.updatedAt}" else "◷  Графік оновлено"
 
         dtekIntervalsContainer.removeAllViews()
-        btnDtekToday.setBackgroundResource(if (!dtekShowTomorrow) R.drawable.widget_pill_active else 0)
-        btnDtekToday.setTextColor(if (!dtekShowTomorrow) Color.WHITE else Color.parseColor("#8E8E93"))
-        btnDtekTomorrow.setBackgroundResource(if (dtekShowTomorrow) R.drawable.widget_pill_active else 0)
-        btnDtekTomorrow.setTextColor(if (dtekShowTomorrow) Color.WHITE else Color.parseColor("#8E8E93"))
+        val theme = ThemeStore.load(this)
+        val activeBtnBg = GradientDrawable().apply {
+            setColor(theme.accentColor)
+            cornerRadius = 40f
+        }
+        btnDtekToday.backgroundTintList = null
+        btnDtekTomorrow.backgroundTintList = null
+        btnDtekToday.background = if (!dtekShowTomorrow) activeBtnBg else null
+        btnDtekToday.setTextColor(if (!dtekShowTomorrow) (if (theme == AppTheme.BLACK || theme == AppTheme.GRAPHITE) Color.BLACK else Color.WHITE) else Color.parseColor("#8E8E93"))
+        btnDtekTomorrow.background = if (dtekShowTomorrow) activeBtnBg else null
+        btnDtekTomorrow.setTextColor(if (dtekShowTomorrow) (if (theme == AppTheme.BLACK || theme == AppTheme.GRAPHITE) Color.BLACK else Color.WHITE) else Color.parseColor("#8E8E93"))
+
+        findViewById<Button>(R.id.btn_refresh_dtek)?.apply {
+            backgroundTintList = null
+            background = GradientDrawable().apply {
+                setColor(theme.accentColor)
+                cornerRadius = 44f
+            }
+            setTextColor(if (theme == AppTheme.BLACK || theme == AppTheme.GRAPHITE) Color.BLACK else Color.WHITE)
+        }
 
         val activeTimeline = if (dtekShowTomorrow) dtek.tomorrowTimeline else dtek.timeline
 
