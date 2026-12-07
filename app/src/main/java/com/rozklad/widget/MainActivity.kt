@@ -782,7 +782,18 @@ class MainActivity : AppCompatActivity() {
         val theme = ThemeStore.getTheme(this)
         val snowOn = ThemeStore.isSnowEnabled(this)
 
-        if (theme == AppTheme.VAULTA) {
+        if (theme == AppTheme.LIQUID) {
+            rootBg.background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(
+                    Color.parseColor("#131D24"),
+                    Color.parseColor("#243642"),
+                    Color.parseColor("#3B5260"),
+                    Color.parseColor("#121B22")
+                )
+            )
+            window.statusBarColor = Color.parseColor("#131D24")
+        } else if (theme == AppTheme.VAULTA) {
             rootBg.background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
                 intArrayOf(

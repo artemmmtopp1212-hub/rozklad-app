@@ -16,6 +16,19 @@ enum class AppTheme(
     val borderColor: Int = Color.argb(26, 255, 255, 255),
     val pillBgColor: Int = Color.argb(24, 255, 255, 255)
 ) {
+    LIQUID(
+        id = "liquid",
+        title = "Liquid Glass",
+        bgColor = Color.parseColor("#111A21"),
+        cardColor = Color.argb(38, 255, 255, 255),
+        accentColor = Color.argb(68, 255, 255, 255),
+        badgeBg = Color.parseColor("#5AC8FA"),
+        isLight = false,
+        textPrimary = Color.WHITE,
+        textSecondary = Color.parseColor("#A8B8C4"),
+        borderColor = Color.argb(85, 255, 255, 255),
+        pillBgColor = Color.argb(26, 255, 255, 255)
+    ),
     VAULTA(
         id = "vaulta",
         title = "Vaulta Glass",
@@ -108,7 +121,7 @@ enum class AppTheme(
     );
 
     companion object {
-        fun fromId(id: String?): AppTheme = values().firstOrNull { it.id == id } ?: VAULTA
+        fun fromId(id: String?): AppTheme = values().firstOrNull { it.id == id } ?: LIQUID
     }
 }
 
@@ -119,7 +132,7 @@ object ThemeStore {
     private const val KEY_NOTIF = "notif_enabled"
 
     fun getTheme(context: Context): AppTheme {
-        val id = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_THEME, "vaulta")
+        val id = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_THEME, "liquid")
         return AppTheme.fromId(id)
     }
 
