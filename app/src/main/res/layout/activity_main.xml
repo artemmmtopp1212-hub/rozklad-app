@@ -653,8 +653,8 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     app:lottie_fileName="lottie_home.json"
-                    app:lottie_autoPlay="false"
-                    app:lottie_loop="false" />
+                    app:lottie_autoPlay="true"
+                    app:lottie_loop="true" />
 
                 <TextView
                     android:id="@+id/nav_schedule_label"
@@ -708,8 +708,8 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     app:lottie_fileName="lottie_settings.json"
-                    app:lottie_autoPlay="false"
-                    app:lottie_loop="false" />
+                    app:lottie_autoPlay="true"
+                    app:lottie_loop="true" />
 
                 <TextView
                     android:id="@+id/nav_settings_label"
