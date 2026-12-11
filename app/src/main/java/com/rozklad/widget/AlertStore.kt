@@ -23,6 +23,14 @@ object AlertStore {
     private const val KEY_DATE = "alert_date"
     private const val KEY_ACTIVE_START = "alert_active_start"
     private const val KEY_INTERVALS = "alert_intervals"
+    private const val KEY_IS_ALERT_NOW = "alert_is_now"
+
+    fun isAlertNow(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val today = LocalDate.now().toString()
+        if (prefs.getString(KEY_DATE, "") != today) return false
+        return prefs.getBoolean(KEY_IS_ALERT_NOW, false)
+    }
 
     fun fetchAsync(context: Context, onDone: () -> Unit) {
         thread {
@@ -39,7 +47,6 @@ object AlertStore {
                     val states = json.optJSONObject("states")
                     val region = states?.optJSONObject("Криворізький район")
                         ?: states?.optJSONObject("м. Кривий Ріг")
-                        ?: states?.optJSONObject("Дніпропетровська область")
                     val isAlert = region?.optBoolean("alertnow", false) ?: false
                     recordState(context, isAlert)
                 }
@@ -66,6 +73,7 @@ object AlertStore {
         val now = LocalTime.now()
         val nowMin = now.hour * 60 + now.minute
         val activeStart = prefs.getInt(KEY_ACTIVE_START, -1)
+        prefs.edit().putBoolean(KEY_IS_ALERT_NOW, isAlertNow).apply()
 
         if (isAlertNow && activeStart == -1) {
             prefs.edit().putInt(KEY_ACTIVE_START, nowMin).apply()

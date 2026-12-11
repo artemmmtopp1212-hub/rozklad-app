@@ -1095,12 +1095,21 @@ class MainActivity : AppCompatActivity() {
 
         dateView.text = state.dateLabel
         statusView.text = "${state.statusLabel}: ${state.statusValue}"
-        timerView.text = "${state.timerLabel}: ${state.timerValue}"
 
         val nowTime = java.time.LocalTime.now()
         val nowMin = nowTime.hour * 60 + nowTime.minute
-
         val activeBell = ScheduleData.bells.getOrNull(state.activeLessonIndex)
+        val isSirenNow = AlertStore.isAlertNow(this)
+        if (isSirenNow && state.mode == LessonMode.CURRENT && activeBell != null) {
+            val missed = AlertStore.getLessonAlertMinutes(this, activeBell.startMinutes, activeBell.endMinutes)
+            timerView.text = "⚠ Сирена · пропущено $missed хв"
+            timerView.setTextColor(Color.parseColor("#FF453A"))
+            schedProgress.progressTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#FF453A"))
+        } else {
+            timerView.text = "${state.timerLabel}: ${state.timerValue}"
+            timerView.setTextColor(theme.accentColor)
+            schedProgress.progressTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#30D158"))
+        }
         val schedPct = if (state.mode == LessonMode.CURRENT && activeBell != null) {
             val total = (activeBell.endMinutes - activeBell.startMinutes).coerceAtLeast(1)
             val passed = (nowMin - activeBell.startMinutes).coerceIn(0, total)
